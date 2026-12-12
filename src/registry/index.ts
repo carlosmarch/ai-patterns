@@ -271,6 +271,9 @@ import { pattern as autonomyModePattern } from "./composer/autonomy-mode/pattern
 import BorderBeamDemo from "./effects/border-beam/demo";
 import BorderBeamThumbnail from "./effects/border-beam/thumbnail";
 import { pattern as borderBeamPattern } from "./effects/border-beam/pattern";
+import DropOverlayDemo from "./uploads/drop-overlay/demo";
+import DropOverlayThumbnail from "./uploads/drop-overlay/thumbnail";
+import { pattern as dropOverlayPattern } from "./uploads/drop-overlay/pattern";
 
 export interface RegistryEntry {
   slug: string;
@@ -1652,6 +1655,19 @@ export const registry: RegistryEntry[] = [
     Thumbnail: ScheduledTaskThumbnail,
     uxDoc: scheduledTaskPattern,
     seenIn: [{ team: "chatgpt", source: "https://help.openai.com/en/articles/10291617-tasks-in-chatgpt" }],
+  },
+  {
+    slug: "drop-overlay",
+    category: "uploads",
+    added: "2026-12-12T13:06Z",
+    job: "ask",
+    title: "Drop Overlay",
+    description:
+      "Dragging a file over the window blurs the whole conversation behind a bordered \"Drop files here\" target with a fan of file-type icons; dropping anywhere attaches it.",
+    Demo: DropOverlayDemo,
+    Thumbnail: DropOverlayThumbnail,
+    uxDoc: dropOverlayPattern,
+    seenIn: [{ team: "claude", source: "https://support.claude.com/en/articles/8241126-upload-files-to-claude" }],
   },
 ];
 
