@@ -60,7 +60,7 @@ export function CatalogHeader({
         </h1>
         <p className="mt-4 text-muted-foreground">
           {total} interactive patterns for AI products. Play with any of them,
-          then open it for the code and the guardrails.
+          then open it for the code and the UX specs.
         </p>
       </div>
 
