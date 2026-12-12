@@ -2,7 +2,7 @@ import { highlight } from "@/lib/highlight";
 import { readComponentSource } from "@/lib/agent";
 import { getRegistryEntry, registry } from "@/registry";
 
-// The workspace is a client app, so its Code and Guardrails tabs fetch a
+// The workspace is a client app, so its Code and UX specs tabs fetch a
 // pattern's source and spec from here — highlighted at build time, the
 // same way the pattern pages do it, so no highlighter ships to the browser.
 

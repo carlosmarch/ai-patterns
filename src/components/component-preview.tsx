@@ -29,9 +29,9 @@ export function ComponentPreview({
   category?: { label: string; href: string };
   preview: ReactNode;
   code: ReactNode;
-  /** The Guardrails tab content. */
+  /** The UX specs tab content. */
   pattern?: ReactNode;
-  /** The guardrails as shown in the expanded side panel (defaults to `pattern`). */
+  /** The UX specs as shown in the expanded side panel (defaults to `pattern`). */
   patternPanel?: ReactNode;
   prev?: PagerLink;
   next?: PagerLink;
@@ -78,7 +78,7 @@ export function ComponentPreview({
       <TabsList>
         <TabsTrigger value="preview">Preview</TabsTrigger>
         <TabsTrigger value="code">Code</TabsTrigger>
-        {pattern && <TabsTrigger value="pattern">Guardrails</TabsTrigger>}
+        {pattern && <TabsTrigger value="pattern">UX specs</TabsTrigger>}
       </TabsList>
 
       {/* The same wrappers are kept in both states so the demo isn't remounted on expand. */}
@@ -147,7 +147,7 @@ export function ComponentPreview({
               </nav>
             )}
           </div>
-          {/* Right side: resizable panel with the guardrails or code. */}
+          {/* Right side: resizable panel with the UX specs or code. */}
           {isExpanded && (
             <ExpandedSidePanel
               title={title}
@@ -219,7 +219,7 @@ function storePanelWidth(width: number) {
 
 /**
  * Side panel of the expanded view: the pattern's context (what its page says
- * around the demo), guardrails or code next to the live preview, with a
+ * around the demo), UX specs or code next to the live preview, with a
  * switcher in its header. With Context it holds everything the pattern page
  * has, so the expanded view is that page's large-screen layout.
  * Its left edge can be dragged (or moved with the arrow keys) to resize it;
@@ -323,7 +323,7 @@ function ExpandedSidePanel({
         <div className="flex h-12 shrink-0 items-center gap-2 border-b px-4">
           <TabsList>
             {context && <TabsTrigger value="context">Context</TabsTrigger>}
-            {pattern && <TabsTrigger value="pattern">Guardrails</TabsTrigger>}
+            {pattern && <TabsTrigger value="pattern">UX specs</TabsTrigger>}
             <TabsTrigger value="code">Code</TabsTrigger>
           </TabsList>
           <div className="ml-auto flex items-center gap-2">

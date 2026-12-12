@@ -28,7 +28,7 @@ const CATEGORIES = getCategories();
 // Patterns
 // ---------------------------------------------------------------------------
 
-type DetailTab = "preview" | "code" | "guardrails";
+type DetailTab = "preview" | "code" | "specs";
 
 export function PatternsView({
   selected,
@@ -65,7 +65,7 @@ export function PatternsView({
             items={[
               { id: "preview", label: "Preview" },
               { id: "code", label: "Code" },
-              { id: "guardrails", label: "Guardrails" },
+              { id: "specs", label: "UX specs" },
             ]}
           />
         </ViewHeader>
@@ -397,7 +397,7 @@ function PatternDetail({
           <div className="flex min-h-[320px] items-center justify-center rounded-2xl border bg-muted/30 p-6 sm:p-10">
             <Demo />
           </div>
-        ) : tab === "guardrails" ? (
+        ) : tab === "specs" ? (
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-4">
               <p className="text-sm text-muted-foreground">
