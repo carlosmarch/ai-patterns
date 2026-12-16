@@ -99,6 +99,8 @@ export interface NextStepCardProps {
   className?: string;
 }
 
+const noop = () => () => {};
+
 const spring = { type: "spring", stiffness: 460, damping: 38 } as const;
 
 export function NextStepCard({
@@ -113,15 +115,15 @@ export function NextStepCard({
 }: NextStepCardProps) {
   const reduce = useReducedMotion();
   const id = React.useId();
-  const [mac, setMac] = React.useState(true);
+  const mac = React.useSyncExternalStore(
+    noop,
+    () => /Mac|iPhone|iPad/.test(navigator.platform),
+    () => true
+  );
   const [picked, setPicked] = React.useState<string | null>(null);
   const shown = actions.slice(0, 2);
   const asks = Boolean(question) && shown.length > 0;
   const primary = asks ? shown[0] : undefined;
-
-  React.useEffect(() => {
-    setMac(/Mac|iPhone|iPad/.test(navigator.platform));
-  }, []);
 
   const pick = React.useCallback(
     (action: NextStepAction) => {
