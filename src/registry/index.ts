@@ -274,6 +274,9 @@ import { pattern as borderBeamPattern } from "./effects/border-beam/pattern";
 import DropOverlayDemo from "./uploads/drop-overlay/demo";
 import DropOverlayThumbnail from "./uploads/drop-overlay/thumbnail";
 import { pattern as dropOverlayPattern } from "./uploads/drop-overlay/pattern";
+import NextStepCardDemo from "./agents/next-step-card/demo";
+import NextStepCardThumbnail from "./agents/next-step-card/thumbnail";
+import { pattern as nextStepCardPattern } from "./agents/next-step-card/pattern";
 
 export interface RegistryEntry {
   slug: string;
@@ -1668,6 +1671,19 @@ export const registry: RegistryEntry[] = [
     Thumbnail: DropOverlayThumbnail,
     uxDoc: dropOverlayPattern,
     seenIn: [{ team: "claude", source: "https://support.claude.com/en/articles/8241126-upload-files-to-claude" }],
+  },
+  {
+    slug: "next-step-card",
+    category: "agents",
+    added: "2026-12-16T21:21Z",
+    job: "oversee",
+    title: "Next Step Card",
+    description:
+      "A card at the end of an agent's turn: a two-sentence recap of what changed and what isn't done, then one question with one or two buttons, the first with a ⌘↵ shortcut.",
+    Demo: NextStepCardDemo,
+    Thumbnail: NextStepCardThumbnail,
+    uxDoc: nextStepCardPattern,
+    seenIn: [],
   },
 ];
 
