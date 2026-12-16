@@ -277,6 +277,9 @@ import { pattern as dropOverlayPattern } from "./uploads/drop-overlay/pattern";
 import NextStepCardDemo from "./agents/next-step-card/demo";
 import NextStepCardThumbnail from "./agents/next-step-card/thumbnail";
 import { pattern as nextStepCardPattern } from "./agents/next-step-card/pattern";
+import TakeControlDemo from "./agents/take-control/demo";
+import TakeControlThumbnail from "./agents/take-control/thumbnail";
+import { pattern as takeControlPattern } from "./agents/take-control/pattern";
 
 export interface RegistryEntry {
   slug: string;
@@ -1684,6 +1687,19 @@ export const registry: RegistryEntry[] = [
     Thumbnail: NextStepCardThumbnail,
     uxDoc: nextStepCardPattern,
     seenIn: [],
+  },
+  {
+    slug: "take-control",
+    category: "agents",
+    added: "2026-12-16T21:48Z",
+    job: "oversee",
+    title: "Take Control",
+    description:
+      "A live view of the page an agent is driving, its cursor and a one-line status, with one full-width button that hands the page to you and then gives it back.",
+    Demo: TakeControlDemo,
+    Thumbnail: TakeControlThumbnail,
+    uxDoc: takeControlPattern,
+    seenIn: [{ team: "claude", source: "https://claude.com/chrome" }],
   },
 ];
 
