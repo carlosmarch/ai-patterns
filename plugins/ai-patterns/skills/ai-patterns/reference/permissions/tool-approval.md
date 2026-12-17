@@ -20,6 +20,7 @@ A pending permission prompt shown before an agent executes a tool call it doesn'
 - Icon: a small tinted box identifying the tool (terminal, globe, file, etc.).
 - Title + summary: the tool's name and a one-line plain-language description of the action.
 - Detail block: the literal call being made (a shell command, a URL, a file path) in monospace, so the user can verify exactly what will run rather than trusting the summary alone.
+- Arguments list (for structured tools, such as MCP tools): the call's input as name/value rows under a caption that says who sent it ("What Claude sent"). Names are muted and values monospace; a nested list (the files in a `publish_files` call, each with its `as` and `path`) is an indented group with a disclosure chevron.
 - Action row: Deny, Always allow (with a scope picker), and Allow — deny nearest the reading start, the two affirmative actions grouped on the trailing side.
 - Resolved state: once answered, the whole card collapses to a single row — a status icon and a short label ("Allowed", "Always allowed for this project", "Denied") — replacing the action row entirely.
 
@@ -28,21 +29,26 @@ A pending permission prompt shown before an agent executes a tool call it doesn'
 - A decision is terminal for this prompt — there's no separate confirm step after clicking one of the three actions, and none of the actions stay interactive once a decision is recorded.
 - Deny doesn't carry a scope; it always applies to just this one call. Permanently blocking a tool belongs in settings, not this prompt.
 - The detail block shows the actual call verbatim (real command, real path), never a paraphrase — this is the one place the user gets to verify before it runs.
+- The arguments list shows every argument the tool will receive, in the order sent, with the agent's values untouched. Nested groups start open; the reader may collapse one (it then shows a count), but nothing is hidden by default — a long list scrolls rather than truncating.
 
 ## Content guidelines
 - Tool names are short and literal ("Bash", "Web Search"), not a marketing name for the underlying feature.
 - The summary states the action, not the agent's justification for it ("Run a shell command", not "I need to check if the tests pass").
+- Argument names are the tool's own keys (`base_version`, `path`), not friendlier labels: the person is checking what the tool will receive.
 - Scope labels in the always-allow menu name what they cover concretely ("this project", "this command"), never vague terms like "sometimes".
 
 ## Accessibility
 - The three (or more, with scope options) actions must be real, focusable buttons — a keyboard-only user needs to reach Deny as easily as Allow.
 - The always-allow menu follows the standard disclosure pattern: `aria-haspopup`/`aria-expanded` on the trigger, and closes on Escape or an outside click.
+- The arguments list is a description list (`dl`/`dt`/`dd`); each group's chevron is a button with `aria-expanded` and `aria-controls`.
 - Don't rely on color alone to distinguish Allow from Deny — the label text already carries the meaning, so keep it even under custom theming.
 
 ## Related patterns
 - **Diff Summary Card** — Use it instead after the fact, to summarize calls that already ran.
 - **Human in the Loop Question** — Use it instead when the agent needs an open choice rather than a yes or no on one call.
 - **Connector Panel** — Use it as well so people can grant standing permissions and see fewer prompts.
+- **Access Request** — Use it instead when the agent asks for a change that outlives this call, such as a wider network or a saved setting.
+- **Folder Access** — Use it instead when the agent asks to read a folder on the person's device for the rest of the session.
 
 ## Default implementation (Tailwind v4 + Radix + Motion)
 
@@ -59,7 +65,7 @@ instead of copying these Tailwind classes or the Motion API.
 
 import * as React from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, ChevronDown, ShieldCheck, X } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, ShieldCheck, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -70,11 +76,26 @@ export interface ToolApprovalScope {
   label: string;
 }
 
+/**
+ * One argument of the call, exactly as the agent sent it. A value that is a
+ * list of params renders as a collapsible group (e.g. the files in a
+ * `publish_files` call, each with its `as` and `path`).
+ */
+export interface ToolApprovalParam {
+  name: string;
+  value: string | ToolApprovalParam[];
+}
+
 export interface ToolApprovalProps {
   icon: React.ComponentType<{ className?: string }>;
   toolName: string;
   summary: string;
+  /** The literal call as one line, e.g. a shell command: `npm run skill:build`. */
   detail?: string;
+  /** The call's arguments as name/value rows, for tools whose input is structured (MCP tools). */
+  params?: ToolApprovalParam[];
+  /** Caption above the arguments, naming who sent them, e.g. "What Claude sent". */
+  paramsLabel?: string;
   scopes?: ToolApprovalScope[];
   onDecision?: (decision: ToolApprovalDecision, scope?: ToolApprovalScope) => void;
   className?: string;
@@ -96,6 +117,8 @@ export function ToolApproval({
   toolName,
   summary,
   detail,
+  params,
+  paramsLabel = "Arguments",
   scopes = defaultScopes,
   onDecision,
   className,
@@ -129,6 +152,15 @@ export function ToolApproval({
       {detail && (
         <div className="px-4 pb-3.5">
           <code className="block overflow-x-auto rounded-lg bg-muted px-3 py-2 font-mono text-xs">{detail}</code>
+        </div>
+      )}
+
+      {params && params.length > 0 && (
+        <div className="px-4 pb-3.5">
+          <div className="rounded-lg bg-muted px-3 py-2.5">
+            <p className="text-[11px] text-muted-foreground">{paramsLabel}</p>
+            <ParamList params={params} className="mt-1.5" />
+          </div>
         </div>
       )}
 
@@ -197,6 +229,50 @@ export function ToolApproval({
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+function ParamList({ params, className }: { params: ToolApprovalParam[]; className?: string }) {
+  return (
+    <dl className={cn("grid grid-cols-[minmax(5.5rem,auto)_1fr] gap-x-4 gap-y-1 text-xs", className)}>
+      {params.map((param, i) =>
+        typeof param.value === "string" ? (
+          // A <div> per row keeps the <dl> valid next to groups; `contents` keeps the grid.
+          <div key={`${param.name}-${i}`} className="contents">
+            <dt className="text-muted-foreground">{param.name}</dt>
+            <dd className="min-w-0 break-all font-mono">{param.value}</dd>
+          </div>
+        ) : (
+          <ParamGroup key={`${param.name}-${i}`} name={param.name} params={param.value} />
+        )
+      )}
+    </dl>
+  );
+}
+
+function ParamGroup({ name, params }: { name: string; params: ToolApprovalParam[] }) {
+  // Groups start open: the prompt hides nothing by default, collapsing is for the reader.
+  const [open, setOpen] = React.useState(true);
+  const id = React.useId();
+  return (
+    <div className="col-span-2">
+      <dt>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setOpen((v) => !v)}
+          className="-ml-1 inline-flex items-center gap-1 rounded px-1 text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ChevronRight className={cn("size-3 transition-transform", open && "rotate-90")} aria-hidden />
+          {name}
+          {!open && <span className="text-[10px]">({params.length})</span>}
+        </button>
+      </dt>
+      <dd id={id} hidden={!open} className="mt-1 ml-1.5 border-l pl-3">
+        <ParamList params={params} />
+      </dd>
     </div>
   );
 }

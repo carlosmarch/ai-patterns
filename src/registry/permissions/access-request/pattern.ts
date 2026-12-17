@@ -12,7 +12,7 @@ A prompt the agent raises when it needs more access than it has — a wider netw
 - Approving one tool call with no lasting effect. Use Tool Approval; it's lighter and offers allow-once.
 - Choosing between several ways forward ("allow these three hosts, or everything?"). Ask that first with a Human in the Loop question, then raise one request for the option chosen.
 - Granting access the person doesn't control (an admin-owned policy). Say who can grant it and how to ask them, instead of offering an Approve that will fail.
-- Collecting the secret itself. Send the person to a secure form; the card never holds a token or password.
+- Collecting the secret itself. Use **Secret Request**, which sends the person to a secure form; this card never holds a token or password.
 
 ## Anatomy
 - Header: a lock tile, the request as a question ("Update environment?"), and under it the target's name with an ownership badge (Personal, Team, Organization).
@@ -44,5 +44,7 @@ A prompt the agent raises when it needs more access than it has — a wider netw
 - **Tool Approval** — Use it instead for a single call with no lasting change; use this when the grant is saved and outlives the action.
 - **Human in the Loop Question** — Use it before this one when the person has to pick how much access to grant.
 - **Connector Panel** — Use it as well, so people can review and revoke standing access later.
+- **Secret Request** — Use it instead when what's missing is a key or token for a host, not a setting.
+- **Folder Access** — Use it instead for a read-only, session-long grant to one folder on the person's device.
 - **Autonomy Mode Switcher** — Use it beside this; it sets how often the agent asks, not what it can reach.
 `;
