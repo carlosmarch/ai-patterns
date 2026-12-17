@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { CornerDownLeft, FileCode2, LayoutGrid, Origami, Search, Sparkles, X } from "lucide-react";
+import { CornerDownLeft, FileCode2, LayoutGrid, Origami, Search, Sparkle, Sparkles, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { getCatalogOrder, getEntryHref, isNewEntry, type RegistryEntry } from "@/registry";
+import { NEW_COUNT, getCatalogOrder, getEntryHref, isNewEntry, type RegistryEntry } from "@/registry";
 import { JOBS, getJob } from "@/registry/jobs";
 
 /*
@@ -82,6 +82,14 @@ function patternItem(entry: RegistryEntry, prefix: string): Item {
 const pageItems: Item[] = [
   { id: "page:/", href: "/", title: "Home", description: "What this catalogue is and what's new", icon: Origami },
   { id: "page:/patterns", href: "/patterns", title: "Patterns", description: "Every pattern as a live demo, by job", icon: LayoutGrid },
+  {
+    id: "page:/patterns?job=new",
+    href: "/patterns?job=new",
+    title: "New patterns",
+    description: `The ${NEW_COUNT} latest patterns added to the catalogue, newest first`,
+    icon: Sparkle,
+    keywords: "new latest recent added",
+  },
   { id: "page:/skill", href: "/skill", title: "Skill", description: "Install the design skill and MCP server for your agent", icon: Sparkles },
 ];
 
