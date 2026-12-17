@@ -280,6 +280,12 @@ import { pattern as nextStepCardPattern } from "./agents/next-step-card/pattern"
 import TakeControlDemo from "./agents/take-control/demo";
 import TakeControlThumbnail from "./agents/take-control/thumbnail";
 import { pattern as takeControlPattern } from "./agents/take-control/pattern";
+import SecretRequestDemo from "./permissions/secret-request/demo";
+import SecretRequestThumbnail from "./permissions/secret-request/thumbnail";
+import { pattern as secretRequestPattern } from "./permissions/secret-request/pattern";
+import FolderAccessDemo from "./permissions/folder-access/demo";
+import FolderAccessThumbnail from "./permissions/folder-access/thumbnail";
+import { pattern as folderAccessPattern } from "./permissions/folder-access/pattern";
 
 export interface RegistryEntry {
   slug: string;
@@ -1700,6 +1706,34 @@ export const registry: RegistryEntry[] = [
     Thumbnail: TakeControlThumbnail,
     uxDoc: takeControlPattern,
     seenIn: [{ team: "claude", source: "https://claude.com/chrome" }],
+  },
+  {
+    slug: "secret-request",
+    category: "permissions",
+    added: "2026-12-17T11:22Z",
+    job: "oversee",
+    title: "Secret Request",
+    description:
+      "A prompt for a key the agent needs for one host: it names the host and who else can use the secret, opens a masked field the product owns, and tells the agent only whether a secret was saved.",
+    Demo: SecretRequestDemo,
+    Thumbnail: SecretRequestThumbnail,
+    uxDoc: secretRequestPattern,
+    seenIn: [
+      { team: "claude", source: "https://code.claude.com/docs/en/claude-code-on-the-web" },
+    ],
+  },
+  {
+    slug: "folder-access",
+    category: "permissions",
+    added: "2026-12-17T11:22Z",
+    job: "oversee",
+    title: "Folder Access",
+    description:
+      "A one-line prompt to let an agent read one folder on your device for this session: the exact path, what it can't do and what leaves the device, Decline or Allow with keyboard shortcuts, and an End access button afterwards.",
+    Demo: FolderAccessDemo,
+    Thumbnail: FolderAccessThumbnail,
+    uxDoc: folderAccessPattern,
+    seenIn: [{ team: "claude", source: "https://code.claude.com/docs/en/remote-control" }],
   },
 ];
 

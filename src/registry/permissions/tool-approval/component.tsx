@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, ChevronDown, ShieldCheck, X } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, ShieldCheck, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -13,11 +13,26 @@ export interface ToolApprovalScope {
   label: string;
 }
 
+/**
+ * One argument of the call, exactly as the agent sent it. A value that is a
+ * list of params renders as a collapsible group (e.g. the files in a
+ * `publish_files` call, each with its `as` and `path`).
+ */
+export interface ToolApprovalParam {
+  name: string;
+  value: string | ToolApprovalParam[];
+}
+
 export interface ToolApprovalProps {
   icon: React.ComponentType<{ className?: string }>;
   toolName: string;
   summary: string;
+  /** The literal call as one line, e.g. a shell command: `npm run skill:build`. */
   detail?: string;
+  /** The call's arguments as name/value rows, for tools whose input is structured (MCP tools). */
+  params?: ToolApprovalParam[];
+  /** Caption above the arguments, naming who sent them, e.g. "What Claude sent". */
+  paramsLabel?: string;
   scopes?: ToolApprovalScope[];
   onDecision?: (decision: ToolApprovalDecision, scope?: ToolApprovalScope) => void;
   className?: string;
@@ -39,6 +54,8 @@ export function ToolApproval({
   toolName,
   summary,
   detail,
+  params,
+  paramsLabel = "Arguments",
   scopes = defaultScopes,
   onDecision,
   className,
@@ -72,6 +89,15 @@ export function ToolApproval({
       {detail && (
         <div className="px-4 pb-3.5">
           <code className="block overflow-x-auto rounded-lg bg-muted px-3 py-2 font-mono text-xs">{detail}</code>
+        </div>
+      )}
+
+      {params && params.length > 0 && (
+        <div className="px-4 pb-3.5">
+          <div className="rounded-lg bg-muted px-3 py-2.5">
+            <p className="text-[11px] text-muted-foreground">{paramsLabel}</p>
+            <ParamList params={params} className="mt-1.5" />
+          </div>
         </div>
       )}
 
@@ -140,6 +166,50 @@ export function ToolApproval({
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+function ParamList({ params, className }: { params: ToolApprovalParam[]; className?: string }) {
+  return (
+    <dl className={cn("grid grid-cols-[minmax(5.5rem,auto)_1fr] gap-x-4 gap-y-1 text-xs", className)}>
+      {params.map((param, i) =>
+        typeof param.value === "string" ? (
+          // A <div> per row keeps the <dl> valid next to groups; `contents` keeps the grid.
+          <div key={`${param.name}-${i}`} className="contents">
+            <dt className="text-muted-foreground">{param.name}</dt>
+            <dd className="min-w-0 break-all font-mono">{param.value}</dd>
+          </div>
+        ) : (
+          <ParamGroup key={`${param.name}-${i}`} name={param.name} params={param.value} />
+        )
+      )}
+    </dl>
+  );
+}
+
+function ParamGroup({ name, params }: { name: string; params: ToolApprovalParam[] }) {
+  // Groups start open: the prompt hides nothing by default, collapsing is for the reader.
+  const [open, setOpen] = React.useState(true);
+  const id = React.useId();
+  return (
+    <div className="col-span-2">
+      <dt>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setOpen((v) => !v)}
+          className="-ml-1 inline-flex items-center gap-1 rounded px-1 text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ChevronRight className={cn("size-3 transition-transform", open && "rotate-90")} aria-hidden />
+          {name}
+          {!open && <span className="text-[10px]">({params.length})</span>}
+        </button>
+      </dt>
+      <dd id={id} hidden={!open} className="mt-1 ml-1.5 border-l pl-3">
+        <ParamList params={params} />
+      </dd>
     </div>
   );
 }
