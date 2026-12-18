@@ -131,7 +131,7 @@ export type ReceiptStep = ReceiptCardStep | ReceiptCheckStep | ReceiptDeliverySt
 export interface AutomationReceiptProps {
   /** The run, top to bottom: usually input card, check, verdict card, check, delivery. */
   steps: ReceiptStep[];
-  /** Play the steps in one by one. Off (or with reduced motion), the whole receipt shows at once. */
+  /** Play the steps in one by one when it mounts (change its \`key\` to replay). Off (or with reduced motion), the whole receipt shows at once. */
   animate?: boolean;
   /** Milliseconds between steps. */
   stepDelay?: number;
@@ -175,18 +175,12 @@ export function AutomationReceipt({
     completeRef.current = onComplete;
   });
 
-  const key = run.map((s) => s.id).join("|");
-
+  // Plays once per mount: give the receipt a new \`key\` to replay it.
   React.useEffect(() => {
-    setPicked(null);
     if (!play) {
-      setShown(run.length);
-      setResolved(new Set(run.map((s) => s.id)));
       completeRef.current?.();
       return;
     }
-    setShown(0);
-    setResolved(new Set());
     const timers: number[] = [];
     let t = 250;
     run.forEach((step, i) => {
@@ -201,7 +195,7 @@ export function AutomationReceipt({
     timers.push(window.setTimeout(() => completeRef.current?.(), t));
     return () => timers.forEach(window.clearTimeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, play, stepDelay, workDelay]);
+  }, [play]);
 
   const visible = run.slice(0, shown);
   const latest = visible[visible.length - 1];
@@ -211,30 +205,30 @@ export function AutomationReceipt({
     <div className={cn("w-full", className)}>
       <ol aria-label={label} aria-busy={running || undefined} className="flex flex-col">
         {visible.map((step, i) => {
-            const prev = visible[i - 1];
-            const joinsCard = prev && prev.kind !== "check" && step.kind !== "check";
-            return (
-              <li key={step.id} className="list-none">
-                {joinsCard && <Rail play={play} className="h-3" />}
-                {step.kind === "check" ? (
-                  <CheckRow step={step} play={play} />
-                ) : step.kind === "card" ? (
-                  <CardRow step={step} play={play} done={resolved.has(step.id)} />
-                ) : (
-                  <DeliveryRow
-                    step={step}
-                    play={play}
-                    picked={picked}
-                    onPick={(a) => {
-                      if (picked) return;
-                      setPicked(a.id);
-                      onAction?.(a, step);
-                    }}
-                  />
-                )}
-              </li>
-            );
-          })}
+          const prev = visible[i - 1];
+          const joinsCard = prev && prev.kind !== "check" && step.kind !== "check";
+          return (
+            <li key={step.id} className="list-none">
+              {joinsCard && <Rail play={play} className="h-3" />}
+              {step.kind === "check" ? (
+                <CheckRow step={step} play={play} />
+              ) : step.kind === "card" ? (
+                <CardRow step={step} play={play} done={resolved.has(step.id)} />
+              ) : (
+                <DeliveryRow
+                  step={step}
+                  play={play}
+                  picked={picked}
+                  onPick={(a) => {
+                    if (picked) return;
+                    setPicked(a.id);
+                    onAction?.(a, step);
+                  }}
+                />
+              )}
+            </li>
+          );
+        })}
       </ol>
       <p aria-live="polite" className="sr-only">
         {latest && resolved.has(latest.id) ? announce(latest) : ""}
