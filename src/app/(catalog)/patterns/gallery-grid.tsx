@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useCallback, useEffect, useLayoutEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 
 import { markOpeningFromGallery } from "@/components/pattern-expand";
 import { CatalogHeader, type CatalogFilter } from "@/components/catalog-header";
@@ -53,16 +53,17 @@ export function GalleryGrid({
     if (restore) window.scrollTo(0, restore.y);
   }, [restore]);
 
-  // Otherwise the filter comes from ?job= (a shared link or a reload). Synced
-  // after hydration: the static HTML always renders "all".
-  useEffect(() => {
-    if (restore) return;
-    const params = new URLSearchParams(window.location.search);
-    const fromUrl = params.get("job");
-    const valid = fromUrl === NEW || filters.some((f) => f.id === fromUrl);
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (fromUrl && valid) setActive(fromUrl);
-  }, [restore, filters]);
+  // Otherwise the filter follows ?job=: a shared link, a reload, or a link to
+  // another job while already here (⌘K's "Browse by job", "New patterns").
+  // Synced after hydration: the static HTML always renders "all". A returning
+  // visit's URL already matches the restored filter.
+  const syncFromUrl = useCallback(
+    (job: string | null) => {
+      const valid = job === NEW || filters.some((f) => f.id === job);
+      setActive(job && valid ? job : ALL);
+    },
+    [filters],
+  );
 
   // Tell the patterns sidebar which job is in play, so it can fold the others.
   useEffect(() => {
@@ -91,6 +92,12 @@ export function GalleryGrid({
 
   return (
     <>
+      {/* Its own Suspense boundary, so only this empty reader skips the static
+          export, not the gallery. */}
+      <Suspense fallback={null}>
+        <JobParam onChange={syncFromUrl} />
+      </Suspense>
+
       <CatalogHeader
         total={items.length}
         newCount={items.filter((item) => item.isNew).length}
@@ -102,4 +109,11 @@ export function GalleryGrid({
       <DemoWall items={visible} onOpen={open} />
     </>
   );
+}
+
+/** Reports the `?job=` search param whenever it changes. Renders nothing. */
+function JobParam({ onChange }: { onChange: (job: string | null) => void }) {
+  const job = useSearchParams().get("job");
+  useEffect(() => onChange(job), [job, onChange]);
+  return null;
 }
