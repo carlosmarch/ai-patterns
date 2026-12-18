@@ -59,6 +59,8 @@ type Item = {
   /** Extra searchable text. */
   keywords?: string;
   removable?: boolean;
+  /** The blue "new" dot before the title, as on the catalogue's New pill and the sidebar. */
+  newDot?: boolean;
 };
 
 type Group = { label: string; items: Item[]; clearable?: boolean };
@@ -89,6 +91,7 @@ const pageItems: Item[] = [
     description: `The ${NEW_COUNT} latest patterns added to the catalogue, newest first`,
     icon: Sparkle,
     keywords: "new latest recent added",
+    newDot: true,
   },
   { id: "page:/skill", href: "/skill", title: "Skill", description: "Install the design skill and MCP server for your agent", icon: Sparkles },
 ];
@@ -432,6 +435,7 @@ function ResultRow({
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2 text-sm font-medium">
+          {item.newDot && <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-blue-500" />}
           <span className="truncate">
             <Highlight text={item.title} words={words} />
           </span>
