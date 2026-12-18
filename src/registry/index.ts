@@ -1749,7 +1749,7 @@ export const registry: RegistryEntry[] = [
     Demo: AutomationReceiptDemo,
     Thumbnail: AutomationReceiptThumbnail,
     uxDoc: automationReceiptPattern,
-    seenIn: [],
+    seenIn: [{ team: "versive", source: "https://www.getversive.com/contact" }],
   },
 ];
 

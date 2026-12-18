@@ -70,6 +70,7 @@ export const TEAM_IDS = [
   "cloudflare",
   "zapier",
   "coda",
+  "versive",
 ] as const;
 
 export type TeamId = (typeof TEAM_IDS)[number];
@@ -136,6 +137,7 @@ const CREDITED: Team[] = [
   glyph("cloudflare", siCloudflare, "linear-gradient(145deg,#ffffff,#f1f1f1)", "#f38020"),
   glyph("zapier", siZapier, "linear-gradient(145deg,#ff7a3d,#ff4f00)"),
   glyph("coda", siCoda, "linear-gradient(145deg,#f46a54,#d9462f)"),
+  { id: "versive", name: "Versive", mark: "V", fg: "#fff", bg: "linear-gradient(145deg,#2a2a2a,#050505)" },
 ];
 
 const TEAMS_BY_ID = new Map([...TEAMS, ...CREDITED].map((team) => [team.id, team]));
