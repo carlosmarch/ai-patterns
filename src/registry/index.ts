@@ -286,6 +286,9 @@ import { pattern as secretRequestPattern } from "./permissions/secret-request/pa
 import FolderAccessDemo from "./permissions/folder-access/demo";
 import FolderAccessThumbnail from "./permissions/folder-access/thumbnail";
 import { pattern as folderAccessPattern } from "./permissions/folder-access/pattern";
+import AutomationReceiptDemo from "./agents/automation-receipt/demo";
+import AutomationReceiptThumbnail from "./agents/automation-receipt/thumbnail";
+import { pattern as automationReceiptPattern } from "./agents/automation-receipt/pattern";
 
 export interface RegistryEntry {
   slug: string;
@@ -1734,6 +1737,19 @@ export const registry: RegistryEntry[] = [
     Thumbnail: FolderAccessThumbnail,
     uxDoc: folderAccessPattern,
     seenIn: [{ team: "claude", source: "https://code.claude.com/docs/en/remote-control" }],
+  },
+  {
+    slug: "automation-receipt",
+    category: "agents",
+    added: "2026-12-18T09:45Z",
+    job: "trust",
+    title: "Automation Receipt",
+    description:
+      "One item's trip through an automation on a thin rail: the input, each rule it passed, the AI's verdict with its reason, and the message that was sent, with buttons to act on it. Each step plays in as it happens.",
+    Demo: AutomationReceiptDemo,
+    Thumbnail: AutomationReceiptThumbnail,
+    uxDoc: automationReceiptPattern,
+    seenIn: [],
   },
 ];
 
