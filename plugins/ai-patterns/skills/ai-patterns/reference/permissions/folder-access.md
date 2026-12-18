@@ -105,15 +105,17 @@ export function FolderAccess({
 }: FolderAccessProps) {
   const [state, setState] = React.useState<FolderAccessDecision | "revoked" | null>(null);
   const [open, setOpen] = React.useState(false);
-  const [isMac, setIsMac] = React.useState(true);
   const reduceMotion = useReducedMotion();
   const titleId = React.useId();
   const descId = React.useId();
   const detailsId = React.useId();
 
-  React.useEffect(() => {
-    setIsMac(/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent));
-  }, []);
+  // ⌘ on Apple devices, Ctrl elsewhere; the server render assumes ⌘.
+  const isMac = React.useSyncExternalStore(
+    noopSubscribe,
+    () => /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent),
+    () => true
+  );
 
   const verb = access === "read" ? "read" : "edit";
   const transition = reduceMotion ? { duration: 0 } : { duration: 0.2, ease: [0.22, 1, 0.36, 1] as const };
@@ -210,7 +212,7 @@ export function FolderAccess({
                       className="group inline text-left"
                     >
                       Allow {requester} to {verb}{" "}
-                      <code className="rounded bg-muted px-1 py-px font-mono text-[0.8rem] break-all">{path}</code>?
+                      <PathCode path={path} />?
                       <ChevronRight
                         aria-hidden
                         className={cn(
@@ -223,7 +225,7 @@ export function FolderAccess({
                   ) : (
                     <>
                       Allow {requester} to {verb}{" "}
-                      <code className="rounded bg-muted px-1 py-px font-mono text-[0.8rem] break-all">{path}</code>?
+                      <PathCode path={path} />?
                     </>
                   )}
                 </h3>
@@ -286,5 +288,28 @@ export function FolderAccess({
       </AnimatePresence>
     </div>
   );
+}
+
+/** The path in monospace, allowed to wrap only after a slash so folder names stay whole. */
+function PathCode({ path }: { path: string }) {
+  const parts = path.split("/");
+  return (
+    <code className="rounded bg-muted px-1 py-px font-mono text-[0.8rem]">
+      {parts.map((part, i) => (
+        <React.Fragment key={i}>
+          {part}
+          {i < parts.length - 1 && (
+            <>
+              /<wbr />
+            </>
+          )}
+        </React.Fragment>
+      ))}
+    </code>
+  );
+}
+
+function noopSubscribe() {
+  return () => {};
 }
 ```
