@@ -134,11 +134,53 @@ function searchPatterns(data: McpData, query: string, limit: number) {
     .map((r) => r.entry);
 }
 
-function resolvePattern(data: McpData, category: string, slug: string) {
-  return (
-    data.patterns.find((p) => p.category === category && p.slug === slug) ??
-    data.patterns.find((p) => p.slug === slug)
-  );
+/** Edit distance between two strings (Levenshtein). */
+function editDistance(a: string, b: string) {
+  let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) {
+      next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    row = next;
+  }
+  return row[b.length];
+}
+
+const MAX_SUGGESTIONS = 3;
+
+/** The patterns whose slug is a likely typo away from `slug`, closest first. */
+function suggestPatterns(data: McpData, slug: string) {
+  // Agents also send titles ("Tool Approval") and "category/slug" paths.
+  const wanted = (slug.split("/").pop() ?? "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  // The length cap keeps junk input from costing Worker CPU.
+  if (!wanted || wanted.length > 64) return [];
+  const maxDistance = Math.max(1, Math.floor(wanted.length / 4));
+  return data.patterns
+    .map((entry) => ({ entry, distance: editDistance(wanted, entry.slug) }))
+    .filter((r) => r.distance <= maxDistance)
+    .sort((a, b) => a.distance - b.distance)
+    .slice(0, MAX_SUGGESTIONS)
+    .map((r) => r.entry);
+}
+
+const ref = (e: McpPattern) => `"${e.slug}" (category "${e.category}")`;
+
+/** Finds a pattern by slug; a wrong category is forgiven, with a note, when the slug is unique. */
+function resolvePattern(data: McpData, category: string, slug: string): { entry: McpPattern; note?: string } | { error: string } {
+  const matches = data.patterns.filter((p) => p.slug === slug);
+  const exact = matches.find((p) => p.category === category);
+  if (exact) return { entry: exact };
+  if (matches.length === 1) {
+    const [entry] = matches;
+    return category ? { entry, note: `Note: "${slug}" is in "${entry.category}", not "${category}".` } : { entry };
+  }
+  if (matches.length > 1) {
+    return { error: `"${slug}" exists in several categories. Call get_pattern again with one of: ${matches.map((p) => p.category).join(", ")}.` };
+  }
+  const suggestions = suggestPatterns(data, slug);
+  const hint = suggestions.length > 0 ? ` Did you mean ${suggestions.map(ref).join(" or ")}?` : "";
+  return { error: `No pattern "${[category, slug].filter(Boolean).join("/")}".${hint} Use search_patterns or list_patterns to browse.` };
 }
 
 async function callTool(env: McpEnv, name: string, args: Record<string, unknown>) {
@@ -172,12 +214,14 @@ async function callTool(env: McpEnv, name: string, args: Record<string, unknown>
     case "get_pattern": {
       const slug = typeof args.slug === "string" ? args.slug : "";
       const category = typeof args.category === "string" ? args.category : "";
-      const entry = resolvePattern(data, category, slug);
-      if (!entry) return text(`No pattern "${[category, slug].filter(Boolean).join("/")}". Use search_patterns or list_patterns.`, true);
-      if (args.include_code === false) {
-        return text(`${entry.uxDoc.trim()}\n\nCode: ${entry.markdownUrl}`);
-      }
-      return text(await env.loadMarkdown(entry.markdownPath));
+      const found = resolvePattern(data, category, slug);
+      if ("error" in found) return text(found.error, true);
+      const { entry, note } = found;
+      const body =
+        args.include_code === false
+          ? `${entry.uxDoc.trim()}\n\nCode: ${entry.markdownUrl}`
+          : await env.loadMarkdown(entry.markdownPath);
+      return text(note ? `${note}\n\n${body}` : body);
     }
     default:
       return null;
