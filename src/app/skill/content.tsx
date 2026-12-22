@@ -4,6 +4,13 @@
 export const INSTALL_COMMAND = `/plugin marketplace add carlosmarch/ai-patterns
 /plugin install ai-patterns@ai-patterns`;
 
+/** Run in a shell, not in a Claude Code session. */
+export const UPDATE_COMMAND = `claude plugin marketplace update ai-patterns
+claude plugin update ai-patterns@ai-patterns`;
+
+export const SKILL_UPDATE_NOTE =
+  "The skill works from the copy you installed, so update it to get new patterns. Run this in your shell, then restart Claude Code:";
+
 export const SKILL_TAGLINE =
   "A design-engineering expert for AI product prototypes, installed straight into your coding agent.";
 
@@ -29,7 +36,7 @@ export const SKILL_PILLARS = [
   },
   {
     title: "Grows",
-    body: "Every pattern added to this catalogue is generated straight into the skill's reference material — nothing hand-duplicated, nothing to forget.",
+    body: "Every pattern added to this catalogue is generated straight into the skill's reference material, so an update brings it to your agent.",
   },
 ];
 
@@ -58,11 +65,11 @@ export const SKILL_STEPS = [
   },
   {
     title: "Shortlist, then read the full spec",
-    body: "Every pattern has a Summary, When to use, When not to use, Anatomy, Behavior, Content guidelines, and Accessibility section. The index alone is never enough to recommend from.",
+    body: "It shortlists by kind of UI, or by job when the need is a goal like “make this trustworthy”. Then it opens each candidate's spec: Summary, When to use, When not to use, Anatomy, Behavior, Content guidelines, and Accessibility. The index alone is never enough to recommend from.",
   },
   {
     title: "Check what your project already looks like",
-    body: "No established design system yet? It uses this catalogue's own Tailwind + Radix + Motion implementation as-is.",
+    body: "No established design system yet? It uses this catalogue's own Tailwind + Radix + Motion implementation as-is, and lists the npm packages and helpers to add.",
   },
   {
     title: "Scaffold with the contract intact",
@@ -75,4 +82,4 @@ export const SKILL_STEPS = [
 ];
 
 export const SKILL_STATS_BODY =
-  "The skill never ships stale docs: its reference material is generated straight from this catalogue, so a new pattern here is a new capability there the moment it's regenerated and pushed.";
+  "Every pattern does one job for the person using the AI. The skill's reference docs are generated from this catalogue, so each release covers the patterns published up to then.";

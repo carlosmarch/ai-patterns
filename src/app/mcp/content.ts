@@ -17,12 +17,12 @@ export const MCP_TOOL_DETAILS = [
   },
   {
     name: "get_pattern",
-    body: "Returns one pattern's full UX spec, with its React code and npm dependencies unless you leave the code out.",
-    args: "slug, category (optional), include_code (optional)",
+    body: "Returns one pattern's full UX spec, with its React code and what to install for it, unless you leave the code out.",
+    args: "slug (or title), category (optional), include_code (optional)",
   },
   {
     name: "list_patterns",
-    body: "Lists the whole catalogue, or only one category or one job.",
+    body: "Lists the whole catalogue, or only one category (the kind of UI) or one job (what it does for people, like oversee or recover).",
     args: "category (optional), job (optional)",
   },
 ];
