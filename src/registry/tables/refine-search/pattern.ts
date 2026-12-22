@@ -45,6 +45,6 @@ A "Refine your search" panel between a search field and its results, where the A
 ## Related patterns
 - **Describe Filters** — Use it instead when people can say what they want in their own words and the AI should build the filters.
 - **Natural Language Query** — Use it instead when people want to see and edit the query behind the results.
-- **Follow-up List** — Use it instead for suggested next questions after an answer, rather than narrowing a result set.
+- **Follow-Up List** — Use it instead for suggested next questions after an answer, rather than narrowing a result set.
 - **Confidence Indicator** — Use it as well when a proposal matches by meaning and the model can say how sure it is.
 `;

@@ -11,7 +11,7 @@
 // /api/mcp-data.json by src/app/api/mcp-data.json/route.ts) and each
 // pattern's full Markdown is loaded on demand.
 
-import { searchPatterns, section, type SearchTerms } from "./search";
+import { searchPatterns, section, slugify, type SearchTerms } from "./search";
 
 export type McpPattern = {
   category: string;
@@ -45,7 +45,7 @@ export type McpEnv = {
 
 const SUPPORTED_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 
-const SERVER_INFO = { name: "ai-patterns", title: "AI Patterns", version: "1.1.0" };
+const SERVER_INFO = { name: "ai-patterns", title: "AI Patterns", version: "1.1.1" };
 
 const instructions = (data: McpData) => `${data.description}
 
@@ -110,7 +110,7 @@ const tools = (data: McpData) => [
     inputSchema: {
       type: "object",
       properties: {
-        slug: { type: "string", description: "Pattern slug, e.g. 'tool-approval'." },
+        slug: { type: "string", description: "Pattern slug, e.g. 'tool-approval'. Its title also works." },
         category: { type: "string", description: "Pattern category, e.g. 'permissions'. Optional when the slug is unique." },
         include_code: { type: "boolean", description: "Include component.tsx (default true)." },
       },
@@ -149,8 +149,7 @@ const MAX_SUGGESTIONS = 3;
 
 /** The patterns whose slug is a likely typo away from `slug`, closest first. */
 function suggestPatterns(data: McpData, slug: string) {
-  // Agents also send titles ("Tool Approval") and "category/slug" paths.
-  const wanted = (slug.split("/").pop() ?? "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const wanted = slugify(slug);
   // The length cap keeps junk input from costing Worker CPU.
   if (!wanted || wanted.length > 64) return [];
   const maxDistance = Math.max(1, Math.floor(wanted.length / 4));
@@ -164,14 +163,22 @@ function suggestPatterns(data: McpData, slug: string) {
 
 const ref = (e: McpPattern) => `"${e.slug}" (category "${e.category}")`;
 
-/** Finds a pattern by slug; a wrong category is forgiven, with a note, when the slug is unique. */
-function resolvePattern(data: McpData, category: string, slug: string): { entry: McpPattern; note?: string } | { error: string } {
-  const matches = data.patterns.filter((p) => p.slug === slug);
+/**
+ * Finds a pattern by slug, title ("Tool Approval") or "category/slug" path. A
+ * wrong category is forgiven, with a note, when the slug is unique.
+ */
+function resolvePattern(data: McpData, givenCategory: string, given: string): { entry: McpPattern; note?: string } | { error: string } {
+  const path = given.trim().replace(/^\/+|\/+$/g, "").split("/");
+  const slug = path.pop() ?? "";
+  const category = givenCategory || (path.pop() ?? "");
+  const name = slugify(slug);
+  const bySlug = data.patterns.filter((p) => p.slug === name);
+  const matches = bySlug.length > 0 ? bySlug : data.patterns.filter((p) => name && slugify(p.title) === name);
   const exact = matches.find((p) => p.category === category);
   if (exact) return { entry: exact };
   if (matches.length === 1) {
     const [entry] = matches;
-    return category ? { entry, note: `Note: "${slug}" is in "${entry.category}", not "${category}".` } : { entry };
+    return category ? { entry, note: `Note: "${entry.slug}" is in "${entry.category}", not "${category}".` } : { entry };
   }
   if (matches.length > 1) {
     return { error: `"${slug}" exists in several categories. Call get_pattern again with one of: ${matches.map((p) => p.category).join(", ")}.` };
@@ -223,7 +230,8 @@ async function callTool(env: McpEnv, name: string, args: Record<string, unknown>
       return text(groups.map((g) => `## ${g.category}\n${g.patterns.map(line).join("\n")}`).join("\n\n"));
     }
     case "search_patterns": {
-      const query = typeof args.query === "string" ? args.query : "";
+      const query = typeof args.query === "string" ? args.query.trim() : "";
+      if (!query) return text("Describe what the UI needs to do in `query`, e.g. \"approve a tool call\".", true);
       const results = searchPatterns(data.patterns, query, clampLimit(args.limit, 8, 25));
       if (results.length === 0) return text(`No patterns match "${query}". Try list_patterns to browse.`);
       return text(`${results.map(line).join("\n")}\n\nCall get_pattern with a slug for the full spec and code.`);
@@ -247,6 +255,7 @@ ${results.map((p) => candidate(data, p)).join("\n\n")}`);
     case "get_pattern": {
       const slug = typeof args.slug === "string" ? args.slug : "";
       const category = typeof args.category === "string" ? args.category : "";
+      if (!slug.trim()) return text("Name a pattern in `slug`, e.g. \"tool-approval\". Use search_patterns or list_patterns to find one.", true);
       const found = resolvePattern(data, category, slug);
       if ("error" in found) return text(found.error, true);
       const { entry, note } = found;
@@ -262,7 +271,8 @@ ${results.map((p) => candidate(data, p)).join("\n\n")}`);
 }
 
 async function handle(env: McpEnv, message: JsonRpcRequest) {
-  const { id, method, params = {} } = message;
+  const { id, method } = message;
+  const params = message.params ?? {};
   const ok = (result: unknown) => ({ jsonrpc: "2.0", id, result });
   const fail = (code: number, msg: string) => ({ jsonrpc: "2.0", id: id ?? null, error: { code, message: msg } });
 
@@ -323,7 +333,15 @@ export async function handleMcp(request: Request, getEnv: () => Promise<McpEnv>)
   const requests = messages.filter((m) => m.id !== undefined && m.id !== null);
   if (requests.length === 0) return new Response(null, { status: 202, headers: CORS });
 
-  const env = await getEnv();
-  const responses = await Promise.all(requests.map((m) => handle(env, m)));
+  // A failed catalogue or Markdown load is a JSON-RPC error, not a bare 500 page.
+  const respond = async (m: JsonRpcRequest) => {
+    try {
+      return await handle(await getEnv(), m);
+    } catch (error) {
+      console.error(error);
+      return { jsonrpc: "2.0", id: m.id, error: { code: -32603, message: "Internal error" } };
+    }
+  };
+  const responses = await Promise.all(requests.map(respond));
   return Response.json(Array.isArray(body) ? responses : responses[0], { headers: CORS });
 }

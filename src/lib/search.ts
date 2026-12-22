@@ -132,8 +132,11 @@ function isOneEditApart(a: string, b: string) {
   );
 }
 
-/** Ranks `patterns` for a free-text query, best first. */
-export function searchPatterns<T extends { terms: SearchTerms }>(patterns: T[], query: string, limit: number): T[] {
+/** "Tool Approval" → "tool-approval". */
+export const slugify = (text: string) => words(text).join("-");
+
+/** Ranks `patterns` for a free-text query, best first. A pattern's exact title or slug always wins. */
+export function searchPatterns<T extends { title: string; slug: string; terms: SearchTerms }>(patterns: T[], query: string, limit: number): T[] {
   const text = query.slice(0, MAX_QUERY_LENGTH);
 
   // How many patterns use each word: rare words say more than common ones.
@@ -161,6 +164,9 @@ export function searchPatterns<T extends { terms: SearchTerms }>(patterns: T[], 
     }
   }
 
+  const name = slugify(text);
+  const isNamed = (p: T) => p.slug === name || slugify(p.title) === name;
+
   const scored = patterns
     .map((pattern) => {
       let score = 0;
@@ -172,8 +178,10 @@ export function searchPatterns<T extends { terms: SearchTerms }>(patterns: T[], 
     })
     .filter((r) => r.score > 0)
     .sort((a, b) => b.score - a.score);
+  const best = scored[0]?.score ?? 0;
   return scored
-    .filter((r) => r.score >= scored[0].score * MIN_SHARE)
+    .filter((r) => r.score >= best * MIN_SHARE || isNamed(r.pattern))
+    .sort((a, b) => Number(isNamed(b.pattern)) - Number(isNamed(a.pattern)))
     .slice(0, limit)
     .map((r) => r.pattern);
 }

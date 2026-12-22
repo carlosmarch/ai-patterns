@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ai-patterns",
-  // Only runs for /mcp and requests no static file matches (/api/patterns, 404s).
+  // Only runs for /mcp, /api/patterns and requests no static file matches.
   "main": "worker/index.ts",
   "compatibility_date": "2026-11-01",
   "assets": {
@@ -11,7 +11,9 @@
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
     // /mcp is a page and the MCP endpoint, so the Worker picks which to serve.
-    "run_worker_first": ["/mcp", "/mcp/"]
+    // /api/patterns is a directory in out/, so without this the assets layer
+    // answers it with the 404 page.
+    "run_worker_first": ["/mcp", "/mcp/", "/api/patterns", "/api/patterns/"]
   },
   "observability": { "enabled": true },
   // Lets Workers Builds run `npx wrangler preview` for PR branches. Empty =

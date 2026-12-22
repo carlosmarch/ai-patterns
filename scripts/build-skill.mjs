@@ -14,6 +14,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { describeSetup } from "../src/lib/component-imports.ts";
 import { parseRegistryEntries } from "./registry.mjs";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -49,7 +50,7 @@ this code as a translation reference: keep every rule from the spec above
 markup, styling, and motion using that system's own components/tokens
 instead of copying these Tailwind classes or the Motion API.
 
-\`\`\`tsx
+${describeSetup(componentSource)}\`\`\`tsx
 ${componentSource}
 \`\`\`
 `;

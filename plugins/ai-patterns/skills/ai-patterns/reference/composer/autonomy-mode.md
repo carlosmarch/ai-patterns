@@ -61,6 +61,10 @@ this code as a translation reference: keep every rule from the spec above
 markup, styling, and motion using that system's own components/tokens
 instead of copying these Tailwind classes or the Motion API.
 
+npm dependencies: `lucide-react`, `motion`
+
+Local imports to provide: `@/lib/utils` (`cn`, the usual `clsx` + `tailwind-merge` helper).
+
 ```tsx
 "use client";
 

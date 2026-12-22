@@ -4,7 +4,8 @@
 // search terms from it, so changes to src/lib/search.ts need no new build.
 //
 // Each case is a query and the slugs that would be a good answer: one of them
-// must be in the top 3. [] means the query must find nothing.
+// must be in the top 3. [] means the query must find nothing. Every pattern's
+// own title and slug must also find it first.
 
 import { existsSync, readFileSync } from "node:fs";
 
@@ -101,6 +102,7 @@ const patterns = JSON.parse(readFileSync(dataFile, "utf8")).patterns.map((p) => 
 const slugs = new Set(patterns.map((p) => p.slug));
 
 let failed = 0;
+let failedNames = 0;
 for (const [query, ...expected] of CASES) {
   const unknown = expected.filter((slug) => !slugs.has(slug));
   const found = searchPatterns(patterns, query, TOP).map((p) => p.slug);
@@ -110,5 +112,14 @@ for (const [query, ...expected] of CASES) {
   console.error(`✗ "${query}"\n  expected ${expected.join(" or ") || "nothing"}\n  found    ${found.join(", ") || "nothing"}`);
   if (unknown.length > 0) console.error(`  not in the catalogue: ${unknown.join(", ")}`);
 }
+for (const { title, slug } of patterns) {
+  for (const name of new Set([title, slug])) {
+    const [first] = searchPatterns(patterns, name, 1);
+    if (first?.slug === slug) continue;
+    failedNames++;
+    console.error(`✗ "${name}" should find ${slug} first, found ${first?.slug ?? "nothing"}`);
+  }
+}
 console.log(`search:check: ${CASES.length - failed} of ${CASES.length} queries found the right pattern`);
-process.exit(failed ? 1 : 0);
+console.log(`search:check: ${failedNames || "no"} pattern names failed to find their own pattern first`);
+process.exit(failed || failedNames ? 1 : 0);
