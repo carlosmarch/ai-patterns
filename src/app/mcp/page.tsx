@@ -7,7 +7,15 @@ import { Showcase, ShowcaseLogo } from "@/components/showcase";
 import { SITE_SHARE_IMAGE } from "@/lib/share";
 import { registry } from "@/registry";
 import { getShowcaseTiles } from "../skill/showcase-tiles";
-import { MCP_FACTS, MCP_PROMPTS, MCP_TAGLINE, MCP_TOOL_DETAILS } from "./content";
+import {
+  MCP_FACTS,
+  MCP_PROMPTS,
+  MCP_RECOMMEND_EXAMPLE,
+  MCP_RECOMMEND_INTRO,
+  MCP_RECOMMEND_STEPS,
+  MCP_TAGLINE,
+  MCP_TOOL_DETAILS,
+} from "./content";
 
 // This page shares its URL with the MCP endpoint: worker/index.ts answers MCP
 // clients at /mcp and serves this page to everyone else.
@@ -70,6 +78,52 @@ export default function McpPage() {
           </ul>
         </section>
 
+        <section id="recommend" className="mt-16 scroll-mt-20">
+          <h2 className="text-xl font-semibold tracking-tight">How a recommendation works</h2>
+          <p className="mt-2 text-muted-foreground">{MCP_RECOMMEND_INTRO}</p>
+          <ol className="mt-6 space-y-6">
+            {MCP_RECOMMEND_STEPS.map((step, i) => (
+              <li key={step.title} className="flex gap-4">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-medium text-muted-foreground">
+                  {i + 1}
+                </span>
+                <div>
+                  <h3 className="font-medium">{step.title}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">{step.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+
+          <div className="mt-8 rounded-lg border">
+            <div className="border-b p-5">
+              <h3 className="text-sm font-medium">Example need</h3>
+              <p className="mt-1.5 text-sm text-muted-foreground">&ldquo;{MCP_RECOMMEND_EXAMPLE.need}&rdquo;</p>
+            </div>
+            <ul className="divide-y">
+              {MCP_RECOMMEND_EXAMPLE.candidates.map((c) => (
+                <li key={c.href} className="p-5">
+                  <div className="flex items-center justify-between gap-3">
+                    <Link href={c.href} className="text-sm font-medium underline-offset-4 hover:underline">
+                      {c.title}
+                    </Link>
+                    <span
+                      className={
+                        c.picked
+                          ? "rounded-full bg-foreground px-2.5 py-0.5 text-xs font-medium text-background"
+                          : "rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground"
+                      }
+                    >
+                      {c.picked ? "Best fit" : "Ruled out"}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-sm text-muted-foreground">{c.reason}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
         <section className="mt-16">
           <h2 className="text-xl font-semibold tracking-tight">Prompts to try</h2>
           <p className="mt-2 text-muted-foreground">Paste one into your agent once the server is connected.</p>
@@ -97,8 +151,8 @@ export default function McpPage() {
         <section className="mt-16 border-t pt-8">
           <h2 className="text-xl font-semibold tracking-tight">On Claude Code?</h2>
           <p className="mt-2 text-muted-foreground">
-            The server gives your agent the specs and code. The skill adds a workflow on top: it recommends a pattern,
-            reviews your project and scaffolds the result.{" "}
+            The server gives your agent the specs and code. The skill adds a workflow on top: it reviews your project,
+            adapts a pattern to your design system and scaffolds the result.{" "}
             <Link href="/skill" className="text-foreground underline underline-offset-4">
               See the skill
             </Link>

@@ -1,4 +1,4 @@
-// Pattern search for the MCP server's search_patterns tool.
+// Pattern search for the MCP server's search_patterns and recommend_pattern tools.
 //
 // buildSearchTerms runs at build time (src/app/api/mcp-data.json/route.ts), so
 // the Worker only looks words up and stays inside its CPU limit. Keep this file
@@ -42,7 +42,7 @@ const words = (text: string) => text.toLowerCase().replace(/['’]/g, "").split(
 const tokenize = (text: string) => words(text).filter((w) => w.length > 1 && !STOPWORDS.has(w)).map(stem);
 
 /** The body of a spec section ("## Name"), or "" if the spec lacks it. */
-function section(uxDoc: string, name: string) {
+export function section(uxDoc: string, name: string) {
   const start = uxDoc.indexOf(`## ${name}\n`);
   if (start < 0) return "";
   const body = uxDoc.slice(start + name.length + 4);

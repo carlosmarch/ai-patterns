@@ -6,6 +6,11 @@ export const MCP_TAGLINE =
 
 export const MCP_TOOL_DETAILS = [
   {
+    name: "recommend_pattern",
+    body: "Takes a UI need and returns the closest patterns, each with when to use it, when not to and its alternatives, so your agent can pick one and say why.",
+    args: "need, limit (optional)",
+  },
+  {
     name: "search_patterns",
     body: "Finds patterns for a UI need described in plain words, best match first.",
     args: "query, limit (optional)",
@@ -22,11 +27,45 @@ export const MCP_TOOL_DETAILS = [
   },
 ];
 
+export const MCP_RECOMMEND_INTRO =
+  "Your agent describes the need and recommend_pattern returns up to three candidates (or five, if it asks). The server doesn't decide: it hands over the rules, and your agent weighs them against your project.";
+
+export const MCP_RECOMMEND_STEPS = [
+  { title: "Describe the need", body: "What people need to know or do, and when. One need at a time works best." },
+  { title: "Rule out poor fits", body: "Each candidate says when not to use it and which pattern to use instead." },
+  { title: "Pick one, or none", body: "Your agent explains its choice, then gets the full spec and code. If nothing fits, it should say so." },
+];
+
+/** A real recommend_pattern call. The reasons paraphrase each pattern's spec. */
+export const MCP_RECOMMEND_EXAMPLE = {
+  need: "let people approve a deploy before the agent runs it",
+  candidates: [
+    {
+      title: "Tool Approval",
+      href: "/patterns/permissions/tool-approval",
+      picked: true,
+      reason: "Made for a single action that's hard to undo, asked right where it would happen.",
+    },
+    {
+      title: "Plan Review",
+      href: "/patterns/agents/plan-review",
+      picked: false,
+      reason: "Made for approving a whole plan. Its spec points to Tool Approval for a single action.",
+    },
+    {
+      title: "Access Request",
+      href: "/patterns/permissions/access-request",
+      picked: false,
+      reason: "Made for access that outlasts the action. Deploying once changes no settings.",
+    },
+  ],
+};
+
 export const MCP_PROMPTS = [
   {
-    title: "Find a pattern",
+    title: "Choose a pattern",
     prompt:
-      "Search ai-patterns for a way to show that a long agent task is still working. Compare the best two using their \"When not to use\" sections.",
+      "Use ai-patterns to recommend a way to show that a long agent task is still working. Tell me which pattern you'd pick and why you ruled out the others.",
   },
   {
     title: "Build one",

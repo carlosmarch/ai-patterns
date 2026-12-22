@@ -84,6 +84,12 @@ const CASES = [
   ["highlight text to ask about it", "selection-actions"],
   ["retry the answer", "response-actions", "chat-bubble", "partial-response", "generation-error"],
   ["animated glow around the input", "border-beam"],
+  // Sentence-length needs, as recommend_pattern gets them.
+  ["let people approve a deploy before the agent runs it", "tool-approval", "publish-gate", "plan-review"],
+  ["Our chat shows a bare spinner for 30 seconds while the agent runs tools and users think it is frozen", "thinking-loader", "tool-call-chip"],
+  ["People need to see how sure the model is about each value it extracted from a contract", "confidence-indicator", "ai-review-panel"],
+  ["Users hit their monthly limit and need to know when they can send messages again", "rate-limit"],
+  ["Someone wants to roll the project back to before the agent's last change broke the build", "checkpoint-restore"],
 ];
 
 const dataFile = new URL("../out/api/mcp-data.json", import.meta.url);
