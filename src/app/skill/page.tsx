@@ -5,8 +5,9 @@ import Link from "next/link";
 
 import { CodeBlock } from "@/components/code-block";
 import { getCategories, registry } from "@/registry";
+import { JOBS } from "@/registry/jobs";
 import pluginJson from "../../../plugins/ai-patterns/.claude-plugin/plugin.json";
-import { INSTALL_COMMAND, SKILL_MODES, SKILL_PILLARS, SKILL_STATS_BODY, SKILL_STEPS, SKILL_TAGLINE, SkillPitch } from "./content";
+import { INSTALL_COMMAND, SKILL_MODES, SKILL_PILLARS, SKILL_STATS_BODY, SKILL_STEPS, SKILL_TAGLINE, SKILL_UPDATE_NOTE, SkillPitch, UPDATE_COMMAND } from "./content";
 import { SkillCta } from "./skill-cta";
 import { Showcase, ShowcaseLogo } from "@/components/showcase";
 import { getShowcaseTiles } from "./showcase-tiles";
@@ -58,6 +59,9 @@ export default function SkillPage() {
           <p className="text-sm text-muted-foreground">
             Then invoke <span className="font-mono text-foreground">/ai-patterns</span> in any project — or just describe what you need and it routes itself.
           </p>
+          <h3 className="pt-4 font-medium">Already installed?</h3>
+          <p className="text-sm text-muted-foreground">{SKILL_UPDATE_NOTE}</p>
+          <CodeBlock code={UPDATE_COMMAND} lang="bash" />
         </div>
 
         {/* What it does */}
@@ -99,7 +103,7 @@ export default function SkillPage() {
 
         {/* How it works */}
         <div className="mt-16">
-          <h2 className="text-xl font-semibold tracking-tight">How &ldquo;patterns apply&rdquo; works</h2>
+          <h2 className="text-xl font-semibold tracking-tight">How apply works</h2>
           <ol className="mt-6 space-y-6">
             {SKILL_STEPS.map((step, i) => (
               <li key={step.title} className="flex gap-4">
@@ -122,13 +126,13 @@ export default function SkillPage() {
           </h2>
           <p className="mt-2 text-muted-foreground">{SKILL_STATS_BODY}</p>
           <ul className="mt-6 flex flex-wrap gap-2">
-            {categories.map((category) => (
-              <li key={category}>
+            {JOBS.map((job) => (
+              <li key={job.id}>
                 <Link
-                  href="/patterns"
-                  className="inline-block rounded-full border px-3 py-1 text-sm capitalize text-muted-foreground transition-colors hover:text-foreground"
+                  href={`/patterns?job=${job.id}`}
+                  className="inline-block rounded-full border px-3 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
                 >
-                  {category}
+                  {job.label}
                 </Link>
               </li>
             ))}

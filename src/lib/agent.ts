@@ -8,7 +8,8 @@ import {
   MCP_TAGLINE,
   MCP_TOOL_DETAILS,
 } from "@/app/mcp/content";
-import { CLAUDE_CODE_MCP_COMMAND, MCP_JSON_CONFIG } from "@/lib/mcp-install";
+import { SKILL_UPDATE_NOTE, UPDATE_COMMAND } from "@/app/skill/content";
+import { CLAUDE_CODE_MCP_COMMAND, MCP_JSON_CONFIGS } from "@/lib/mcp-install";
 import {
   ABSTRACT,
   AUTHOR,
@@ -407,6 +408,14 @@ A Claude Code plugin that turns your coding agent into a design-engineering expe
 ${INSTALL_SKILL}
 \`\`\`
 
+## Update
+
+${SKILL_UPDATE_NOTE}
+
+\`\`\`
+${UPDATE_COMMAND}
+\`\`\`
+
 ## Commands
 
 - \`/ai-patterns list\` — every pattern, grouped by category.
@@ -432,13 +441,9 @@ Claude Code:
 ${CLAUDE_CODE_MCP_COMMAND}
 \`\`\`
 
-Claude Desktop and claude.ai: Settings → Connectors → Add custom connector, then paste the URL.
+Claude Desktop and claude.ai: Customize → Connectors → Add → Add custom connector, then paste the URL. On Team and Enterprise plans, an Owner adds it for everyone.
 
-Other clients:
-
-\`\`\`json
-${MCP_JSON_CONFIG}
-\`\`\`
+${MCP_JSON_CONFIGS.map((c) => `${c.client}:\n\n\`\`\`json\n${c.code}\n\`\`\``).join("\n\n")}
 
 ## Tools
 

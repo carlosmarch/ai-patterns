@@ -1,7 +1,7 @@
 import { CodeBlock } from "@/components/code-block";
 import { CopyButton } from "@/components/copy-button";
 import { McpInstallButtons } from "@/components/mcp-install-buttons";
-import { CLAUDE_CODE_MCP_COMMAND, MCP_JSON_CONFIG, MCP_TOOLS, MCP_URL } from "@/lib/mcp-install";
+import { CLAUDE_CODE_MCP_COMMAND, MCP_JSON_CONFIGS, MCP_TOOLS, MCP_URL } from "@/lib/mcp-install";
 
 // Everything needed to connect the /mcp server: the URL, one-click installs
 // for Cursor and VS Code, the Claude Code command and a generic JSON config.
@@ -33,15 +33,18 @@ export function McpInstall({
       <div className="space-y-2">
         <p className="text-sm font-medium">Claude Desktop &amp; claude.ai</p>
         <p className="text-sm text-muted-foreground">
-          Settings → Connectors → <span className="text-foreground">Add custom connector</span>, then paste the URL above.
+          Customize → Connectors → Add → <span className="text-foreground">Add custom connector</span>, then paste the URL above. On Team
+          and Enterprise plans, an Owner adds it for everyone.
         </p>
       </div>
 
-      <div className="space-y-2">
-        <p className="text-sm font-medium">Windsurf, Cline, Zed and other clients</p>
-        {/* JSON is a valid TS expression, so the tsx grammar highlights it without bundling another. */}
-        <CodeBlock code={MCP_JSON_CONFIG} lang="tsx" trackAs="mcp_config" />
-      </div>
+      {MCP_JSON_CONFIGS.map(({ client, code }) => (
+        <div key={client} className="space-y-2">
+          <p className="text-sm font-medium">{client}</p>
+          {/* JSON is a valid TS expression, so the tsx grammar highlights it without bundling another. */}
+          <CodeBlock code={code} lang="tsx" trackAs="mcp_config" />
+        </div>
+      ))}
 
       <p className="text-sm text-muted-foreground">
         Read-only, no auth, Streamable HTTP.

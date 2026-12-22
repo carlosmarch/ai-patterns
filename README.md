@@ -76,12 +76,19 @@ The catalogue ships as an installable Claude Code skill. Once installed, your ag
 /plugin install ai-patterns@ai-patterns
 ```
 
+To get new patterns later, update it from your shell, then restart Claude Code:
+
+```bash
+claude plugin marketplace update ai-patterns
+claude plugin update ai-patterns@ai-patterns
+```
+
 ### How it works
 
 The skill reads two layers of reference material, both generated from `src/registry/`:
 
-- `reference/index.md` — a compact table of every pattern (slug, title, one-line description)
-- `reference/<category>/<slug>.md` — the full spec for one pattern, including a default implementation
+- `reference/index.md` — a compact table of every pattern (slug, title, job, one-line description)
+- `reference/<category>/<slug>.md` — the full spec for one pattern, including a default implementation and the npm packages it needs
 
 **The agent always opens the full spec before recommending anything.** The index table is only for shortlisting — the actual design contract (especially the "When not to use" and Accessibility sections) lives in the spec file.
 

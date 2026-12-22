@@ -12,8 +12,22 @@ export const MCP_TOOLS = ["recommend_pattern", "search_patterns", "get_pattern",
 
 export const CLAUDE_CODE_MCP_COMMAND = `claude mcp add --transport http ${MCP_NAME} ${MCP_URL}`;
 
-// The generic config most clients (Windsurf, Cline, Zed, …) accept.
+// The generic config Windsurf and most other clients accept.
 export const MCP_JSON_CONFIG = JSON.stringify({ mcpServers: { [MCP_NAME]: { url: MCP_URL } } }, null, 2);
+
+// Without `type`, Cline falls back to the legacy SSE transport, which this server doesn't speak.
+// https://docs.cline.bot/mcp/connecting-to-a-remote-server
+export const CLINE_MCP_JSON_CONFIG = JSON.stringify({ mcpServers: { [MCP_NAME]: { type: "streamableHttp", url: MCP_URL } } }, null, 2);
+
+// Zed keeps servers under its own key in settings.json. https://zed.dev/docs/ai/mcp
+export const ZED_MCP_JSON_CONFIG = JSON.stringify({ context_servers: { [MCP_NAME]: { url: MCP_URL } } }, null, 2);
+
+/** The JSON to paste, per client. */
+export const MCP_JSON_CONFIGS = [
+  { client: "Cline", code: CLINE_MCP_JSON_CONFIG },
+  { client: "Zed", code: ZED_MCP_JSON_CONFIG },
+  { client: "Windsurf and other clients", code: MCP_JSON_CONFIG },
+];
 
 // btoa is available in browsers, Node 16+ and workerd.
 const base64 = (s: string) => btoa(s);
