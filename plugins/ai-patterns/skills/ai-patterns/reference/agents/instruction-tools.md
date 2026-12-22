@@ -14,7 +14,7 @@ A numbered instruction editor for an agent's playbook where typing `/` mid-sente
 
 ## When not to use
 - A chat composer whose / commands run immediately — use a command menu (Prompt Bar) instead; here, chips are *references* the agent resolves later.
-- Rigid, fully structured workflows with branching — a node-based flowchart (Trigger Condition) shows control flow better than prose.
+- Rigid, fully structured workflows with branching — a node-based flowchart (use Flowchart) shows control flow better than prose.
 - When there is only one level of choice — skip the second step and insert the chip directly.
 
 ## Anatomy
@@ -62,6 +62,10 @@ this code as a translation reference: keep every rule from the spec above
 (Anatomy, Behavior, Content guidelines, Accessibility) and re-express the
 markup, styling, and motion using that system's own components/tokens
 instead of copying these Tailwind classes or the Motion API.
+
+npm dependencies: `lucide-react`, `motion`
+
+Local imports to provide: `@/lib/utils` (`cn`, the usual `clsx` + `tailwind-merge` helper).
 
 ```tsx
 "use client";

@@ -10,7 +10,7 @@ A receipt for one item that went through an automation, read top to bottom on a 
 - Explaining an automation while you sell or set it up: one real item played through the rules shows what it does better than a diagram of the rules.
 
 ## When not to use
-- Building or editing the rules themselves: use Trigger Condition. The receipt shows one run, not the workflow.
+- Building or editing the rules themselves: use Flowchart. The receipt shows one run, not the workflow.
 - A long agent run with many tool calls: use Agent Run Card or Expandable Trace. The receipt holds about five steps.
 - Nothing is decided: a plain log line or a toast is enough.
 - Many items at once: show a table of runs and open a receipt from a row.
@@ -48,7 +48,7 @@ A receipt for one item that went through an automation, read top to bottom on a 
 - With reduced motion, or with \`animate\` off, the whole receipt shows at once with no drawing, popping or working state.
 
 ## Related patterns
-- **Trigger Condition** — Use it instead to build or edit the workflow; link to it from the receipt's rules.
+- **Flowchart** — Use it instead to build or edit the workflow; link to it from the receipt's rules.
 - **Agent Run Card** — Use it instead for a live, many-step agent run with timings.
 - **Confidence Indicator** — Use it as well when the verdict's strength needs more than three bars.
 - **Next Step Card** — Use it instead when the hand-off ends an agent's turn in a conversation rather than an automation.

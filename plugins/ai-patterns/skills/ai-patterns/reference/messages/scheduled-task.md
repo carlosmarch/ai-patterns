@@ -14,7 +14,7 @@ When the assistant offers to do something later ("Want me to run the research sc
 
 ## When not to use
 - When the product can't actually run anything unattended — a card that says "Tomorrow" but needs the user to come back and type is a broken promise; offer a reminder or a follow-up suggestion instead.
-- For recurring, event-driven or multi-condition automations — use **Agent Triggers** or **Trigger Condition**, which have room for the configuration.
+- For recurring, event-driven or multi-condition automations — use **Agent Triggers** or **Flowchart**, which have room for the configuration.
 - For work that is running right now — use **Agent Run Card** or **Background Tasks Drawer** to show progress.
 
 ## Anatomy
@@ -59,6 +59,10 @@ this code as a translation reference: keep every rule from the spec above
 (Anatomy, Behavior, Content guidelines, Accessibility) and re-express the
 markup, styling, and motion using that system's own components/tokens
 instead of copying these Tailwind classes or the Motion API.
+
+npm dependencies: `lucide-react`, `motion`
+
+Local imports to provide: `@/lib/utils` (`cn`, the usual `clsx` + `tailwind-merge` helper).
 
 ```tsx
 "use client";

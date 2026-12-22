@@ -15,11 +15,14 @@ apply that judgment, not just paste a component.
 ## Where the catalogue lives
 
 - `reference/index.md` — a compact table of every pattern currently in the
-  catalogue (slug, title, one-line description, link to its full spec).
-  Read this first to shortlist candidates.
+  catalogue, grouped by category (slug, title, job, one-line description, link
+  to its full spec). A **job** is what the pattern does for the user: `start`,
+  `ask`, `steer`, `oversee`, `trust` or `recover`, explained at the top of the
+  file. Read this first to shortlist candidates.
 - `reference/<category>/<slug>.md` — the full spec for one pattern: Summary,
   When to use, When not to use, Anatomy, Behavior, Content guidelines,
-  Accessibility, Related patterns, plus a default implementation.
+  Accessibility, Related patterns, plus a default implementation with the npm
+  packages and local helpers it needs.
 
 **Always open the full spec file for a pattern before recommending or
 scaffolding it.** The index table only has enough to shortlist — the actual
@@ -31,6 +34,11 @@ This reference material is generated from the `ai-patterns` GitHub repo's
 `src/registry/`, not hand-written — so it grows every time a pattern is
 added there and the maintainer re-runs the generator. Don't edit these files
 directly even if something looks incomplete; that fix belongs upstream.
+
+The same catalogue is served by the `ai-patterns` MCP server
+(`https://ai-patterns.app/mcp`). Use the bundled files by default. If that
+server is connected and nothing here fits, check it too (`recommend_pattern`,
+then `get_pattern`): it may have patterns newer than this installed version.
 
 ## Commands
 
@@ -69,9 +77,10 @@ this command's full workflow.
    named. "Add a loading state" is really "what does the user need to know
    while X is happening" — that's what points you at Thinking Loader vs. a
    determinate progress bar vs. something the catalogue doesn't have yet.
-2. **Shortlist from `reference/index.md`**, then open the full spec for each
-   real candidate. Weigh `When to use` against `When not to use` for the
-   actual scenario — a pattern that's close but violates a "when not to use"
+2. **Shortlist from `reference/index.md`**, by job when the need is a goal
+   ("make this trustworthy") rather than a UI element, then open the full
+   spec for each real candidate. Weigh `When to use` against `When not to use`
+   for the actual scenario — a pattern that's close but violates a "when not to use"
    line is a sign to look at `Related patterns` instead, not to force it.
 3. **Check what the host project already looks like** before writing any
    code (see next section) — this decides whether you use the bundled
@@ -121,23 +130,6 @@ the interaction looks like*, not code to transplant:
 If you genuinely can't tell what design system a project uses (e.g. an
 empty repo, or conflicting signals), ask rather than guessing wrong — it's
 cheaper than scaffolding in the wrong system and redoing it.
-
-## Category glossary
-
-- **buttons** — primary/secondary call-to-action affordances.
-- **loaders** — in-progress status while an agent or job is working.
-- **traces** — the "done" record of what an agent did, often paired with a
-  loader as its completed state.
-- **text** — streamed/generated answer content and its inline affordances.
-- **composer** — the input surface for starting or continuing a
-  conversation with an agent.
-- **code** — representations of code changes (diffs, edits) an agent made.
-- **flowcharts** — visualizing multi-step or conditional agent/automation
-  workflows.
-
-New categories will appear in `reference/index.md` as the catalogue grows —
-treat that table, not this list, as the source of truth for what currently
-exists.
 
 ## Try it
 

@@ -5,8 +5,8 @@ import { handleMcp, type McpData, type McpEnv } from "../src/lib/mcp";
 // Static assets are served without running this Worker, so pages, the .md
 // twins, the JSON API and llms.txt cost no Worker CPU — the free plan only
 // allows 10 ms per request, which a Next.js server can't meet. The Worker
-// only runs for /mcp (`run_worker_first` in wrangler.jsonc) and requests no
-// file matches: the /api/patterns index and 404s.
+// only runs for /mcp and the /api/patterns index (`run_worker_first` in
+// wrangler.jsonc) and requests no file matches.
 //
 // /mcp is both the MCP endpoint and a page about it (src/app/mcp/page.tsx).
 

@@ -13,7 +13,7 @@
     "preview": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy",
     "sources:build": "node scripts/build-sources.mjs",
-    "skill:build": "node scripts/build-skill.mjs",
+    "skill:build": "node --no-warnings scripts/build-skill.mjs",
     "search:check": "node --no-warnings scripts/check-search.mjs",
     "scout": "node scripts/scout.mjs"
   },

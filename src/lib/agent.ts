@@ -35,6 +35,7 @@ import {
 } from "@/lib/research";
 import { getCategories, getEntryHref, registry, type RegistryEntry } from "@/registry";
 import { getJob, JOBS } from "@/registry/jobs";
+import { describeSetup, getDependencies, getLocalImports } from "@/lib/component-imports";
 import { componentSources } from "@/registry/sources.generated";
 
 // Everything the site serves to agents instead of browsers — llms.txt,
@@ -67,23 +68,6 @@ export async function readComponentSource(e: PatternRef) {
   const source = componentSources[`${e.category}/${e.slug}`];
   if (source === undefined) throw new Error(`No component source for ${e.category}/${e.slug}`);
   return source;
-}
-
-/** npm packages the component imports (skipping `react`, path aliases and relative imports). */
-export function getDependencies(source: string) {
-  const deps = new Set<string>();
-  for (const [, spec] of source.matchAll(/from\s+["']([^"']+)["']/g)) {
-    if (spec.startsWith(".") || spec.startsWith("@/")) continue;
-    const name = spec.startsWith("@") ? spec.split("/").slice(0, 2).join("/") : spec.split("/")[0];
-    if (name === "react" || name === "react-dom" || name === "next") continue;
-    deps.add(name);
-  }
-  return [...deps].sort();
-}
-
-/** Internal helpers (e.g. `@/lib/utils`) the component imports, so an agent knows to bring them along. */
-export function getLocalImports(source: string) {
-  return [...source.matchAll(/from\s+["'](@\/[^"']+)["']/g)].map(([, spec]) => spec).filter((v, i, a) => a.indexOf(v) === i);
 }
 
 function seenInList(entry: RegistryEntry) {
@@ -223,8 +207,6 @@ ${sections}
 
 export async function buildPatternMarkdown(entry: RegistryEntry) {
   const code = await readComponentSource(entry);
-  const deps = getDependencies(code);
-  const local = getLocalImports(code);
   const seen = seenInList(entry);
 
   const meta = [
@@ -255,7 +237,7 @@ ${rest}
 
 Reference implementation (React, TypeScript, Tailwind v4, Motion, Radix). Keep every rule from the spec above; if the host project has its own design system, re-express the markup and motion in it rather than copying these classes.
 
-${deps.length ? `npm dependencies: ${deps.map((d) => `\`${d}\``).join(", ")}\n\n` : ""}${local.length ? `Local imports to provide: ${local.map((d) => `\`${d}\``).join(", ")} (\`cn\` is the usual \`clsx\` + \`tailwind-merge\` helper).\n\n` : ""}\`\`\`tsx title="component.tsx"
+${describeSetup(code)}\`\`\`tsx title="component.tsx"
 ${code.trim()}
 \`\`\`
 `;
