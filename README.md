@@ -50,9 +50,9 @@ The site is agent-ready: everything a browser sees is also available as Markdown
 |---|---|
 | [`/llms.txt`](https://ai-patterns.app/llms.txt) | [llms.txt](https://llmstxt.org) index — every pattern with a link to its Markdown page |
 | [`/llms-full.txt`](https://ai-patterns.app/llms-full.txt) | Every pattern's full UX spec in one file |
-| `/<page>.md` | Markdown version of a page — `/index.md`, `/patterns.md`, `/skill.md`, `/patterns/<category>/<slug>.md` (spec + `component.tsx` + npm deps) |
+| `/<page>.md` | Markdown version of a page — `/index.md`, `/patterns.md`, `/skill.md`, `/mcp.md`, `/patterns/<category>/<slug>.md` (spec + `component.tsx` + npm deps) |
 | [`/api/patterns`](https://ai-patterns.app/api/patterns) | JSON index; `/api/patterns/<category>/<slug>` adds `spec`, `code`, `dependencies` |
-| `/mcp` | Stateless MCP server (Streamable HTTP, no auth) with `list_patterns`, `search_patterns`, `get_pattern` |
+| `/mcp` | Stateless MCP server (Streamable HTTP, no auth) with `list_patterns`, `search_patterns`, `get_pattern`; browsers get a page on how to connect it |
 | `/robots.txt`, `/sitemap.xml` | Crawlers and AI agents welcome |
 
 Connect the MCP server to Claude Code:
@@ -140,7 +140,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-`npm run dev` doesn't serve `/mcp`; run `npm run preview` to build the static site and serve it with the Worker locally (`wrangler dev`).
+`npm run dev` only serves the `/mcp` page, not the MCP server; run `npm run preview` to build the static site and serve it with the Worker locally (`wrangler dev`).
 
 ## Research scout
 

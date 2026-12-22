@@ -1,5 +1,6 @@
 import {
   buildHomeMarkdown,
+  buildMcpMarkdown,
   buildPatternMarkdown,
   buildPatternsIndexMarkdown,
   buildResearchMarkdown,
@@ -22,6 +23,7 @@ export function generateStaticParams() {
     { path: ["index.md"] },
     { path: ["patterns.md"] },
     { path: ["skill.md"] },
+    { path: ["mcp.md"] },
     { path: ["research.md"] },
     ...registry.map(({ category, slug }) => ({ path: ["patterns", category, `${slug}.md`] })),
   ];
@@ -35,6 +37,7 @@ export async function GET(_request: Request, { params }: RouteContext<"/md/[...p
   if (key === "patterns.md") return markdownResponse(buildPatternsIndexMarkdown());
   if (key === "research.md") return markdownResponse(buildResearchMarkdown());
   if (key === "skill.md") return markdownResponse(buildSkillMarkdown());
+  if (key === "mcp.md") return markdownResponse(buildMcpMarkdown());
 
   if (path.length === 3 && path[0] === "patterns") {
     const entry = getRegistryEntry(path[1], path[2].replace(/\.md$/, ""));

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { CornerDownLeft, FileCode2, LayoutGrid, Origami, Search, Sparkle, Sparkles, X } from "lucide-react";
+import { CornerDownLeft, FileCode2, LayoutGrid, Origami, Plug, Search, Sparkle, Sparkles, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { NEW_COUNT, getCatalogOrder, getEntryHref, isNewEntry, type RegistryEntry } from "@/registry";
@@ -93,7 +93,8 @@ const pageItems: Item[] = [
     keywords: "new latest recent added",
     newDot: true,
   },
-  { id: "page:/skill", href: "/skill", title: "Skill", description: "Install the design skill and MCP server for your agent", icon: Sparkles },
+  { id: "page:/skill", href: "/skill", title: "Skill", description: "Install the design skill for Claude Code", icon: Sparkles },
+  { id: "page:/mcp", href: "/mcp", title: "MCP server", description: "Connect the catalogue to Cursor, VS Code, Claude and other MCP clients", icon: Plug },
 ];
 
 const jobItems: Item[] = JOBS.map((job) => ({
