@@ -7,7 +7,7 @@ export const MCP_TAGLINE =
 export const MCP_TOOL_DETAILS = [
   {
     name: "search_patterns",
-    body: "Finds patterns for a UI need, matching titles, descriptions and specs.",
+    body: "Finds patterns for a UI need described in plain words, best match first.",
     args: "query, limit (optional)",
   },
   {

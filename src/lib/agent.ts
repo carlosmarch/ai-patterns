@@ -25,7 +25,7 @@ import {
   getHypotheses,
   getOutputs,
 } from "@/lib/research";
-import { getCategories, getEntryHref, getRegistryEntry, registry, type RegistryEntry } from "@/registry";
+import { getCategories, getEntryHref, registry, type RegistryEntry } from "@/registry";
 import { getJob, JOBS } from "@/registry/jobs";
 import { componentSources } from "@/registry/sources.generated";
 
@@ -118,33 +118,6 @@ export function groupByCategory() {
     category,
     patterns: registry.filter((e) => e.category === category),
   }));
-}
-
-/** Rank patterns for a free-text query; title/slug hits outweigh description hits, which outweigh spec hits. */
-export function searchPatterns(query: string, limit = 10) {
-  const terms = query.toLowerCase().split(/[^a-z0-9]+/).filter((t) => t.length > 1);
-  if (terms.length === 0) return [];
-  return registry
-    .map((entry) => {
-      const head = `${entry.title} ${entry.slug} ${entry.category}`.toLowerCase();
-      const desc = entry.description.toLowerCase();
-      const spec = entry.uxDoc.toLowerCase();
-      let score = 0;
-      for (const t of terms) {
-        if (head.includes(t)) score += 5;
-        if (desc.includes(t)) score += 3;
-        if (spec.includes(t)) score += 1;
-      }
-      return { entry, score };
-    })
-    .filter((r) => r.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit)
-    .map((r) => r.entry);
-}
-
-export function resolvePattern(category: string, slug: string) {
-  return getRegistryEntry(category, slug) ?? registry.find((e) => e.slug === slug);
 }
 
 // ---------------------------------------------------------------------------

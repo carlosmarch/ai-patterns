@@ -93,6 +93,12 @@ React — it works from `/api/mcp-data.json` and the exported `.md` files.
 the Worker, which answers MCP clients and serves the page to other GETs. When
 the tools change, update `src/app/mcp/content.ts` too.
 
+Its search is `src/lib/search.ts`: word weights are computed at build time
+(from each pattern's title, description, Summary and When to use) and the
+Worker only looks them up. After adding a pattern or changing the search, run
+`npm run build && npm run search:check`; add a query for the new pattern to
+`scripts/check-search.mjs`, and a synonym if people call it something else.
+
 ## Commands
 
 - `npm run dev` — start the site at localhost:3000 (only the `/mcp`
@@ -112,7 +118,10 @@ the tools change, update `src/app/mcp/content.ts` too.
   which opens a PR with the report
 - `npm run skill:build` — regenerate `plugins/ai-patterns/skills/ai-patterns/reference/` from `src/registry/`
 
-There is no test suite/script in this repo yet.
+- `npm run search:check` — checks that realistic queries find the right
+  pattern in the MCP search (reads `out/`, so build first)
+
+There is no other test suite/script in this repo yet.
 
 ## Deploying (Cloudflare Workers)
 

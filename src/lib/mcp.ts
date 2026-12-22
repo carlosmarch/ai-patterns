@@ -11,6 +11,8 @@
 // /api/mcp-data.json by src/app/api/mcp-data.json/route.ts) and each
 // pattern's full Markdown is loaded on demand.
 
+import { searchPatterns, type SearchTerms } from "./search";
+
 export type McpPattern = {
   category: string;
   /** What the pattern does for the user, one of McpData.jobs[].id. */
@@ -19,6 +21,8 @@ export type McpPattern = {
   title: string;
   description: string;
   uxDoc: string;
+  /** What search_patterns matches against, from buildSearchTerms. */
+  terms: SearchTerms;
   /** Absolute URL of the pattern's Markdown twin. */
   markdownUrl: string;
   /** Site path of the pattern's Markdown twin, e.g. /patterns/buttons/shiny-button.md */
@@ -71,7 +75,7 @@ const tools = (data: McpData) => [
   {
     name: "search_patterns",
     title: "Search patterns",
-    description: "Find patterns relevant to a UI need, e.g. 'approve a tool call', 'show the agent is thinking', 'review a code diff'. Matches titles, descriptions and specs.",
+    description: "Find patterns relevant to a UI need, e.g. 'approve a tool call', 'show the agent is thinking', 'review a code diff'. Describe the need in plain words; common synonyms and small typos are understood. Best match first.",
     inputSchema: {
       type: "object",
       properties: {
@@ -109,29 +113,6 @@ function groupByCategory(data: McpData) {
     category,
     patterns: data.patterns.filter((p) => p.category === category),
   }));
-}
-
-// Same scoring as searchPatterns in src/lib/agent.ts.
-function searchPatterns(data: McpData, query: string, limit: number) {
-  const terms = query.toLowerCase().split(/[^a-z0-9]+/).filter((t) => t.length > 1);
-  if (terms.length === 0) return [];
-  return data.patterns
-    .map((entry) => {
-      const head = `${entry.title} ${entry.slug} ${entry.category}`.toLowerCase();
-      const desc = entry.description.toLowerCase();
-      const spec = entry.uxDoc.toLowerCase();
-      let score = 0;
-      for (const t of terms) {
-        if (head.includes(t)) score += 5;
-        if (desc.includes(t)) score += 3;
-        if (spec.includes(t)) score += 1;
-      }
-      return { entry, score };
-    })
-    .filter((r) => r.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit)
-    .map((r) => r.entry);
 }
 
 /** Edit distance between two strings (Levenshtein). */
@@ -207,7 +188,7 @@ async function callTool(env: McpEnv, name: string, args: Record<string, unknown>
     case "search_patterns": {
       const query = typeof args.query === "string" ? args.query : "";
       const limit = typeof args.limit === "number" ? Math.min(Math.max(1, Math.floor(args.limit)), 25) : 8;
-      const results = searchPatterns(data, query, limit);
+      const results = searchPatterns(data.patterns, query, limit);
       if (results.length === 0) return text(`No patterns match "${query}". Try list_patterns to browse.`);
       return text(`${results.map(line).join("\n")}\n\nCall get_pattern with a slug for the full spec and code.`);
     }

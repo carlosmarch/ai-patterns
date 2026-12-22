@@ -1,5 +1,6 @@
 import { patternMarkdownUrl, SITE_DESCRIPTION } from "@/lib/agent";
 import type { McpData } from "@/lib/mcp";
+import { buildSearchTerms } from "@/lib/search";
 import { getCategories, getEntryHref, registry } from "@/registry";
 import { JOBS } from "@/registry/jobs";
 
@@ -20,6 +21,7 @@ export function GET() {
       title: e.title,
       description: e.description,
       uxDoc: e.uxDoc,
+      terms: buildSearchTerms(e),
       markdownUrl: patternMarkdownUrl(e),
       markdownPath: `${getEntryHref(e)}.md`,
     })),
