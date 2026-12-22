@@ -71,6 +71,7 @@ export const TEAM_IDS = [
   "zapier",
   "coda",
   "versive",
+  "librechat",
 ] as const;
 
 export type TeamId = (typeof TEAM_IDS)[number];
@@ -137,6 +138,7 @@ const CREDITED: Team[] = [
   glyph("cloudflare", siCloudflare, "linear-gradient(145deg,#ffffff,#f1f1f1)", "#f38020"),
   glyph("zapier", siZapier, "linear-gradient(145deg,#ff7a3d,#ff4f00)"),
   glyph("coda", siCoda, "linear-gradient(145deg,#f46a54,#d9462f)"),
+  { id: "librechat", name: "LibreChat", mark: "L", fg: "#fff", bg: "linear-gradient(145deg,#2f7bff,#7b3fe0)" },
   { id: "versive", name: "Versive", mark: "V", fg: "#fff", bg: "linear-gradient(145deg,#2a2a2a,#050505)" },
 ];
 

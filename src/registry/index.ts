@@ -1108,7 +1108,9 @@ export const registry: RegistryEntry[] = [
     Demo: PartialResponseDemo,
     Thumbnail: PartialResponseThumbnail,
     uxDoc: partialResponsePattern,
-    seenIn: [],
+    seenIn: [
+      { team: "librechat", source: "https://www.librechat.ai/docs/user_guides/chatting" },
+    ],
   },
   {
     slug: "generation-error",
@@ -1695,7 +1697,9 @@ export const registry: RegistryEntry[] = [
     Demo: NextStepCardDemo,
     Thumbnail: NextStepCardThumbnail,
     uxDoc: nextStepCardPattern,
-    seenIn: [],
+    seenIn: [
+      { team: "claude", source: "https://github.com/anthropics/claude-code/issues/102273" },
+    ],
   },
   {
     slug: "take-control",
