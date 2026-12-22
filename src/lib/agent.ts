@@ -1,5 +1,6 @@
 import { TEAMS } from "@/lib/teams";
-import { MCP_JSON_CONFIG } from "@/lib/mcp-install";
+import { MCP_FACTS, MCP_PROMPTS, MCP_TAGLINE, MCP_TOOL_DETAILS } from "@/app/mcp/content";
+import { CLAUDE_CODE_MCP_COMMAND, MCP_JSON_CONFIG } from "@/lib/mcp-install";
 import {
   ABSTRACT,
   AUTHOR,
@@ -197,6 +198,7 @@ ${sections}
 - [Home](${abs("/index.md")}): what the catalogue is.
 - [Research thesis](${abs("/research.md")}): research questions, related work, method, results, discussion, limitations and outcomes.
 - [Claude Code skill](${abs("/skill.md")}): install and use the skill.
+- [MCP server](${abs("/mcp.md")}): connect it, its tools and prompts to try.
 - [Source on GitHub](${REPO_URL}): the registry lives in \`src/registry/<category>/<slug>/\` (MIT).
 `;
 }
@@ -295,6 +297,7 @@ ${JOBS.map((j) => `- "${j.question}" — ${j.description} ([${j.label}](${abs(`/
 
 - [Browse the patterns](${abs("/patterns.md")})
 - [Claude Code skill](${abs("/skill.md")})
+- [MCP server](${abs("/mcp.md")})
 - [Source on GitHub](${REPO_URL})
 
 ${AGENT_ACCESS}
@@ -447,14 +450,47 @@ ${INSTALL_SKILL}
 - \`/ai-patterns review\` — scan a project for hand-rolled UI a catalogue pattern could replace (read-only).
 - \`/ai-patterns apply\` (or just describe what you need) — recommend and scaffold a pattern.
 
-## Not on Claude Code?
+HTML: ${abs("/skill")}
+`;
+}
 
-Connect the MCP server instead (Streamable HTTP, no auth): \`${abs("/mcp")}\`
+export function buildMcpMarkdown() {
+  return `# The ai-patterns MCP server
+
+${MCP_TAGLINE}
+
+## Connect
+
+Server URL (Streamable HTTP, no auth): \`${abs("/mcp")}\`
+
+Claude Code:
+
+\`\`\`
+${CLAUDE_CODE_MCP_COMMAND}
+\`\`\`
+
+Claude Desktop and claude.ai: Settings → Connectors → Add custom connector, then paste the URL.
+
+Other clients:
 
 \`\`\`json
 ${MCP_JSON_CONFIG}
 \`\`\`
 
-HTML: ${abs("/skill")}
+## Tools
+
+${MCP_TOOL_DETAILS.map((t) => `- \`${t.name}\`: ${t.body} Arguments: ${t.args}.`).join("\n")}
+
+## Prompts to try
+
+${MCP_PROMPTS.map((p) => `- ${p.title}: ${p.prompt}`).join("\n")}
+
+## Good to know
+
+${MCP_FACTS.map((f) => `- ${f.title}: ${f.body}`).join("\n")}
+
+On Claude Code, the [skill](${abs("/skill.md")}) adds a recommend, review and scaffold workflow.
+
+HTML: ${abs("/mcp")}
 `;
 }

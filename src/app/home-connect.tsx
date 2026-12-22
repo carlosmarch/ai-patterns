@@ -48,6 +48,11 @@ export function HomeConnect() {
                     pattern&apos;s spec and code when it needs one.
                   </p>
                   <McpInstall page="home" />
+                  <p className="text-sm text-muted-foreground">
+                    <Link href="/mcp" className="text-foreground underline underline-offset-4">
+                      More about the MCP server
+                    </Link>
+                  </p>
                 </div>
               ),
             },

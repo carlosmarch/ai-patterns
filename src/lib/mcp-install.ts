@@ -1,5 +1,5 @@
 // How to connect the /mcp server from each client, shared by the home page's
-// "Use it from your agent" section and the /skill page. Kept free of registry
+// "Use it from your agent" section and the /mcp page. Kept free of registry
 // imports so client components can use it without bundling the catalogue.
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://ai-patterns.app").replace(/\/$/, "");

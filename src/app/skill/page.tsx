@@ -4,7 +4,6 @@ import { SITE_SHARE_IMAGE } from "@/lib/share";
 import Link from "next/link";
 
 import { CodeBlock } from "@/components/code-block";
-import { McpInstall } from "@/components/mcp-install";
 import { getCategories, registry } from "@/registry";
 import pluginJson from "../../../plugins/ai-patterns/.claude-plugin/plugin.json";
 import { INSTALL_COMMAND, SKILL_MODES, SKILL_PILLARS, SKILL_STATS_BODY, SKILL_STEPS, SKILL_TAGLINE, SkillPitch } from "./content";
@@ -46,13 +45,6 @@ export default function SkillPage() {
             Browse patterns
           </Link>
         </div>
-        <p className="mt-8 text-sm text-muted-foreground">
-          Not on Claude Code?{" "}
-          <a href="#mcp" className="text-foreground underline-offset-4 hover:underline">
-            Use the MCP server
-          </a>
-          .
-        </p>
       </Showcase>
 
       <main className="mx-auto w-full max-w-3xl px-6 pt-14 pb-16">
@@ -141,18 +133,6 @@ export default function SkillPage() {
               </li>
             ))}
           </ul>
-        </div>
-
-        {/* MCP */}
-        <div id="mcp" className="mt-16 scroll-mt-20">
-          <h2 className="text-xl font-semibold tracking-tight">Not on Claude Code? Use the MCP server</h2>
-          <p className="mt-2 text-muted-foreground">
-            The same catalogue, for any MCP client. It gives your agent the specs and code, but not the
-            skill&apos;s recommend, review and scaffold workflow.
-          </p>
-          <div className="mt-6">
-            <McpInstall page="skill" />
-          </div>
         </div>
 
         {/* CTA */}

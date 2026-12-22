@@ -6,7 +6,14 @@ import { CLAUDE_CODE_MCP_COMMAND, MCP_JSON_CONFIG, MCP_TOOLS, MCP_URL } from "@/
 // Everything needed to connect the /mcp server: the URL, one-click installs
 // for Cursor and VS Code, the Claude Code command and a generic JSON config.
 // A server component, so the snippets are highlighted at build time.
-export function McpInstall({ page }: { page: string }) {
+export function McpInstall({
+  page,
+  showTools = true,
+}: {
+  page: string;
+  /** Name the tools in the footnote. Off where the page describes them itself. */
+  showTools?: boolean;
+}) {
   return (
     <div className="space-y-6">
       <div className="space-y-3">
@@ -37,14 +44,20 @@ export function McpInstall({ page }: { page: string }) {
       </div>
 
       <p className="text-sm text-muted-foreground">
-        Read-only, no auth, Streamable HTTP. Tools:{" "}
-        {MCP_TOOLS.map((tool, i) => (
-          <span key={tool}>
-            {i > 0 && ", "}
-            <code className="font-mono text-xs text-foreground">{tool}</code>
-          </span>
-        ))}
-        .
+        Read-only, no auth, Streamable HTTP.
+        {showTools && (
+          <>
+            {" "}
+            Tools:{" "}
+            {MCP_TOOLS.map((tool, i) => (
+              <span key={tool}>
+                {i > 0 && ", "}
+                <code className="font-mono text-xs text-foreground">{tool}</code>
+              </span>
+            ))}
+            .
+          </>
+        )}
       </p>
     </div>
   );

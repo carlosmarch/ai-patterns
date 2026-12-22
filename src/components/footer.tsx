@@ -15,6 +15,7 @@ const columns: { heading: string; links: FooterLink[] }[] = [
     links: [
       { label: "Patterns", href: "/patterns" },
       { label: "Skill", href: "/skill" },
+      { label: "MCP server", href: "/mcp" },
     ],
   },
   {
