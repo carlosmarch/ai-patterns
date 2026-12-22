@@ -8,7 +8,7 @@ export const MCP_NAME = "ai-patterns";
 export const MCP_URL = `${SITE_URL}/mcp`;
 export const LLMS_URL = `${SITE_URL}/llms.txt`;
 
-export const MCP_TOOLS = ["search_patterns", "get_pattern", "list_patterns"];
+export const MCP_TOOLS = ["recommend_pattern", "search_patterns", "get_pattern", "list_patterns"];
 
 export const CLAUDE_CODE_MCP_COMMAND = `claude mcp add --transport http ${MCP_NAME} ${MCP_URL}`;
 

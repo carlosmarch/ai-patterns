@@ -1,5 +1,13 @@
 import { TEAMS } from "@/lib/teams";
-import { MCP_FACTS, MCP_PROMPTS, MCP_TAGLINE, MCP_TOOL_DETAILS } from "@/app/mcp/content";
+import {
+  MCP_FACTS,
+  MCP_PROMPTS,
+  MCP_RECOMMEND_EXAMPLE,
+  MCP_RECOMMEND_INTRO,
+  MCP_RECOMMEND_STEPS,
+  MCP_TAGLINE,
+  MCP_TOOL_DETAILS,
+} from "@/app/mcp/content";
 import { CLAUDE_CODE_MCP_COMMAND, MCP_JSON_CONFIG } from "@/lib/mcp-install";
 import {
   ABSTRACT,
@@ -129,7 +137,7 @@ const AGENT_ACCESS = `## For agents
 - [llms-full.txt](${abs("/llms-full.txt")}): every pattern's full spec in one file (code omitted).
 - Markdown: append \`.md\` to any page URL (e.g. \`/patterns.md\`, \`/patterns/buttons/shiny-button.md\`).
 - JSON API: [\`GET /api/patterns\`](${abs("/api/patterns")}) lists every pattern; \`GET /api/patterns/<category>/<slug>\` returns its spec, source code and npm dependencies.
-- MCP server (Streamable HTTP, no auth): \`${abs("/mcp")}\` with tools \`list_patterns\` (filter by category or job), \`search_patterns\` and \`get_pattern\`.
+- MCP server (Streamable HTTP, no auth): \`${abs("/mcp")}\` with tools \`recommend_pattern\` (candidates for a UI need, with when to use each), \`list_patterns\` (filter by category or job), \`search_patterns\` and \`get_pattern\`.
 - Claude Code skill — recommends and scaffolds patterns into a project:
 
 \`\`\`
@@ -454,6 +462,16 @@ ${MCP_JSON_CONFIG}
 
 ${MCP_TOOL_DETAILS.map((t) => `- \`${t.name}\`: ${t.body} Arguments: ${t.args}.`).join("\n")}
 
+## How a recommendation works
+
+${MCP_RECOMMEND_INTRO}
+
+${MCP_RECOMMEND_STEPS.map((s, i) => `${i + 1}. ${s.title}: ${s.body}`).join("\n")}
+
+Example need: "${MCP_RECOMMEND_EXAMPLE.need}"
+
+${MCP_RECOMMEND_EXAMPLE.candidates.map((c) => `- [${c.title}](${abs(c.href)}.md), ${c.picked ? "best fit" : "ruled out"}: ${c.reason}`).join("\n")}
+
 ## Prompts to try
 
 ${MCP_PROMPTS.map((p) => `- ${p.title}: ${p.prompt}`).join("\n")}
@@ -462,7 +480,7 @@ ${MCP_PROMPTS.map((p) => `- ${p.title}: ${p.prompt}`).join("\n")}
 
 ${MCP_FACTS.map((f) => `- ${f.title}: ${f.body}`).join("\n")}
 
-On Claude Code, the [skill](${abs("/skill.md")}) adds a recommend, review and scaffold workflow.
+On Claude Code, the [skill](${abs("/skill.md")}) adds a workflow for reviewing a project and scaffolding patterns into it.
 
 HTML: ${abs("/mcp")}
 `;

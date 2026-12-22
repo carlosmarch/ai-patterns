@@ -11,7 +11,7 @@
 // /api/mcp-data.json by src/app/api/mcp-data.json/route.ts) and each
 // pattern's full Markdown is loaded on demand.
 
-import { searchPatterns, type SearchTerms } from "./search";
+import { searchPatterns, section, type SearchTerms } from "./search";
 
 export type McpPattern = {
   category: string;
@@ -45,11 +45,11 @@ export type McpEnv = {
 
 const SUPPORTED_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 
-const SERVER_INFO = { name: "ai-patterns", title: "AI Patterns", version: "1.0.0" };
+const SERVER_INFO = { name: "ai-patterns", title: "AI Patterns", version: "1.1.0" };
 
 const instructions = (data: McpData) => `${data.description}
 
-Use search_patterns (or list_patterns) to shortlist, then get_pattern before recommending or implementing anything: the spec's "When not to use" and "Accessibility" sections are the contract. The bundled code is Tailwind v4 + Radix + Motion; in a project with its own design system, keep the spec's rules and re-express the markup in that system.`;
+Start with recommend_pattern when you have a UI need to solve; use search_patterns or list_patterns to browse. Then call get_pattern before implementing anything: the spec's "When not to use" and "Accessibility" sections are the contract. The bundled code is Tailwind v4 + Radix + Motion; in a project with its own design system, keep the spec's rules and re-express the markup in that system.`;
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -83,6 +83,23 @@ const tools = (data: McpData) => [
         limit: { type: "integer", minimum: 1, maximum: 25, description: "Maximum results (default 8)." },
       },
       required: ["query"],
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
+    name: "recommend_pattern",
+    title: "Recommend a pattern",
+    description: "Start here to choose a pattern for a UI need. Returns the closest candidates, each with when to use it, when not to use it and its alternatives, so you can rule out poor fits before picking one. Then call get_pattern for the full spec and code.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        need: {
+          type: "string",
+          description: "What the user needs to know or do, and in what situation, e.g. 'let people approve a deploy before the agent runs it'. One need at a time.",
+        },
+        limit: { type: "integer", minimum: 1, maximum: 5, description: "Maximum candidates (default 3)." },
+      },
+      required: ["need"],
     },
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
@@ -164,6 +181,26 @@ function resolvePattern(data: McpData, category: string, slug: string): { entry:
   return { error: `No pattern "${[category, slug].filter(Boolean).join("/")}".${hint} Use search_patterns or list_patterns to browse.` };
 }
 
+/** One recommend_pattern candidate: the parts of the spec that decide whether it fits. */
+function candidate(data: McpData, p: McpPattern) {
+  // Specs name their alternatives by title; add the slug get_pattern takes.
+  const alternatives = section(p.uxDoc, "Related patterns").replace(/\*\*(.+?)\*\*/g, (bold, title) => {
+    const match = data.patterns.find((other) => other.title === title);
+    return match ? `${bold} (\`${match.slug}\`)` : bold;
+  });
+  return [
+    `## ${p.title} (\`${p.slug}\`)`,
+    p.description,
+    `### When to use\n${section(p.uxDoc, "When to use").trim()}`,
+    `### When not to use\n${section(p.uxDoc, "When not to use").trim()}`,
+    `### Alternatives\n${alternatives.trim()}`,
+  ].join("\n\n");
+}
+
+/** A whole number from 1 to `max`, or `fallback` if the client sent something else. */
+const clampLimit = (value: unknown, fallback: number, max: number) =>
+  typeof value === "number" && Number.isFinite(value) ? Math.min(Math.max(1, Math.floor(value)), max) : fallback;
+
 async function callTool(env: McpEnv, name: string, args: Record<string, unknown>) {
   const { data } = env;
   switch (name) {
@@ -187,10 +224,25 @@ async function callTool(env: McpEnv, name: string, args: Record<string, unknown>
     }
     case "search_patterns": {
       const query = typeof args.query === "string" ? args.query : "";
-      const limit = typeof args.limit === "number" ? Math.min(Math.max(1, Math.floor(args.limit)), 25) : 8;
-      const results = searchPatterns(data.patterns, query, limit);
+      const results = searchPatterns(data.patterns, query, clampLimit(args.limit, 8, 25));
       if (results.length === 0) return text(`No patterns match "${query}". Try list_patterns to browse.`);
       return text(`${results.map(line).join("\n")}\n\nCall get_pattern with a slug for the full spec and code.`);
+    }
+    case "recommend_pattern": {
+      const need = typeof args.need === "string" ? args.need.trim() : "";
+      if (!need) return text("Describe the UI need in `need`, e.g. \"let people approve a deploy before the agent runs it\".", true);
+      const results = searchPatterns(data.patterns, need, clampLimit(args.limit, 3, 5));
+      if (results.length === 0) {
+        return text("No pattern in the catalogue matches this need. Try describing it another way or browse with list_patterns. If nothing fits, say so rather than forcing a pattern.");
+      }
+      return text(`These candidates matched the wording of the need. The order is not a verdict: judge each one against the real situation.
+
+1. Rule out any candidate whose "When not to use" describes the situation, and check its alternatives instead.
+2. Pick the one whose "When to use" fits best, and tell the user why it beats the others.
+3. Call get_pattern with its slug before implementing it.
+4. If none fits, say so rather than forcing the closest one.
+
+${results.map((p) => candidate(data, p)).join("\n\n")}`);
     }
     case "get_pattern": {
       const slug = typeof args.slug === "string" ? args.slug : "";
