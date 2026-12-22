@@ -1,4 +1,4 @@
-import { TEAMS } from "@/lib/teams";
+import { getTeams } from "@/lib/teams";
 import {
   MCP_FACTS,
   MCP_PROMPTS,
@@ -87,7 +87,7 @@ export function getLocalImports(source: string) {
 }
 
 function seenInList(entry: RegistryEntry) {
-  return entry.seenIn.map(({ team, source }) => ({ team: TEAMS.find((t) => t.id === team)?.name ?? team, source }));
+  return entry.seenIn.map(({ team, source }) => ({ team: getTeams([team])[0]?.name ?? team, source }));
 }
 
 export function summarize(entry: RegistryEntry) {
