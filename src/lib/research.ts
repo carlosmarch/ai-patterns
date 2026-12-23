@@ -136,7 +136,7 @@ export const METHOD = [
   {
     id: "3.3",
     title: "Specification",
-    body: "Each pattern is written as a portable contract in a fixed order: Summary, When to use, When not to use, Anatomy, Behavior, Content guidelines, Accessibility, Related patterns. The contract is the finding; it is kept apart from any one design system.",
+    body: "Each pattern is written as a portable contract in a fixed order: Summary, When to use, When not to use, Anatomy, Behavior, Content guidelines, Accessibility, Related patterns. The contract is the finding; it is kept apart from any one design system. Newer specs also carry a checklist for testing finished work.",
   },
   {
     id: "3.4",

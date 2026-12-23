@@ -39,6 +39,16 @@ A pending permission prompt shown before an agent executes a tool call it doesn'
 - The arguments list is a description list (\`dl\`/\`dt\`/\`dd\`); each group's chevron is a button with \`aria-expanded\` and \`aria-controls\`.
 - Don't rely on color alone to distinguish Allow from Deny — the label text already carries the meaning, so keep it even under custom theming.
 
+## Checklist
+- The exact call (command, path or arguments) is shown in monospace, never only a paraphrase.
+- Deny, allow once and always allow are separate, real buttons.
+- Always allow says what it covers ("this command", "this project") and offers more than one scope.
+- One click decides: no second confirm step.
+- Once decided, the buttons go and one line states the outcome.
+- It sits inline in the conversation, not in a modal.
+- The scope menu sets \`aria-expanded\` and closes on Escape.
+- Allow and Deny differ by their words, not only by color.
+
 ## Related patterns
 - **Diff Summary Card** — Use it instead after the fact, to summarize calls that already ran.
 - **Human in the Loop Question** — Use it instead when the agent needs an open choice rather than a yes or no on one call.

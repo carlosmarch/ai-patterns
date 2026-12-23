@@ -47,6 +47,15 @@ Three distinct reasons change the copy and available actions:
 - The status bar text is available to assistive technology as static text; no additional live region is needed since the component appears fully rendered.
 - Keyboard: both actions are reachable via Tab; Continue is the last focused element in the component (rightmost in the footer), matching its primary-action status.
 
+## Checklist
+- The text that arrived stays visible.
+- A short label says why it ended: Stopped, Cut off or Incomplete.
+- Continue is offered after a stop or an output limit, never after an error.
+- Retry is always offered.
+- Continue is the main action and Retry is secondary.
+- Continue disables itself and says it is continuing from the moment it is pressed, without waiting for the caller.
+- The copy never mentions tokens or a number.
+
 ## Related patterns
 - **Generation Error** — Use it instead when the request produced no output at all.
 - **Rate Limit** — Use it instead when the person has to wait for a quota to reset before retrying.

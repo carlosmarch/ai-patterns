@@ -76,6 +76,10 @@ export const SKILL_STEPS = [
     body: "Already on shadcn, MUI, Chakra, or your own system? The behavior, content, and accessibility rules carry over — only the markup, styling, and motion API change.",
   },
   {
+    title: "Check the result",
+    body: "Before finishing, it checks the code it wrote against the pattern's rules, fixes what fails and tells you what it couldn't meet.",
+  },
+  {
     title: "Say so when nothing fits",
     body: "If the catalogue doesn't have an answer, it says that plainly instead of stretching the nearest pattern to cover a case it wasn't designed for.",
   },

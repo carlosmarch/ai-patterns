@@ -39,6 +39,15 @@ An answer that reveals itself progressively, as if it's being generated live, wi
 - Respect `prefers-reduced-motion` by rendering the full text immediately instead of animating the character reveal.
 - The cursor is decorative — mark it `aria-hidden`.
 
+## Checklist
+- Text arrives at a steady pace, and nothing already on screen moves or changes.
+- A source chip appears whole, right after the claim it supports.
+- Copy, feedback and follow-ups appear only after the stream ends.
+- The cursor disappears when the stream ends and is `aria-hidden`.
+- Screen readers get the answer in chunks or at the end, not letter by letter.
+- Under `prefers-reduced-motion` the text is not animated.
+- Messages loaded from history are shown in full, without replaying.
+
 ## Related patterns
 - **Thinking Loader** — Use it before this one, while the agent is working and there is no answer text yet.
 - **Expandable Trace** — Use it as well above the answer as the audit trail of how it was reached.

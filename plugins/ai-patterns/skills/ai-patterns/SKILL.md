@@ -1,6 +1,6 @@
 ---
 name: ai-patterns
-description: Design-engineering expert for building AI product prototypes and agent-facing UI (composers, thinking/loading states, agent traces, streaming answers, diff summaries, trigger/condition flowcharts, and similar). Backed by a growing, generated pattern catalogue with a UX spec (when to use, anatomy, behavior, accessibility) and a default implementation per pattern. Use this whenever someone is prototyping, designing, or scaffolding a screen or flow for an AI/agent product — even if they just say "build a prompt bar," "add a loading state," "show the agent's steps," or describe a new AI feature without naming a specific pattern. Also covers listing the full catalogue ("list all patterns"), auditing an existing project for UI a pattern could replace ("review my project" — read-only), and applying a named or auto-detected pattern to the current screen. Works with any design system the host project already uses; defaults to the catalogue's own Tailwind + Radix + Motion look only when nothing else is established.
+description: "UX specs and React components for the interface of AI products: chat, assistants, copilots, agents and voice. Use it before planning, designing, building or reviewing any screen, component or state where a person deals with an AI or its output, even if the request is small or never mentions patterns. Covers prompt inputs and model settings; waiting, thinking and agent progress; approvals, permissions and API keys; answers with sources, confidence and feedback; stopped, failed or limited responses and lost connections; going back to before an agent's changes, diffs; memory, privacy and labels for AI-made content; voice; and agent setup and automations. Each spec says when to use a pattern, when not, how it behaves and what accessibility needs. Also use it to list the catalogue, review a project for UI a pattern could replace, or apply a named pattern. Works with any design system. Do not use it when the screen has no AI in it (marketing pages, ordinary forms, dashboards), or for backend, prompt or model code."
 ---
 
 # ai-patterns design skill
@@ -21,7 +21,7 @@ apply that judgment, not just paste a component.
   file. Read this first to shortlist candidates.
 - `reference/<category>/<slug>.md` — the full spec for one pattern: Summary,
   When to use, When not to use, Anatomy, Behavior, Content guidelines,
-  Accessibility, Related patterns, plus a default implementation with the npm
+  Accessibility, Checklist (in some specs), Related patterns, plus a default implementation with the npm
   packages and local helpers it needs.
 
 **Always open the full spec file for a pattern before recommending or
@@ -56,9 +56,10 @@ Scan the whole project for hand-rolled UI that duplicates something already
 in the catalogue — a custom spinner where Thinking Loader would do, a
 bespoke chat bubble, an ad-hoc composer — then output a per-file list of
 where one of the catalogue's patterns would slot in, citing the spec section
-(usually `When to use`) that justifies the swap. **Read-only — nothing gets
-edited.** Also triggers on "review my project" or "audit my UI for reusable
-patterns".
+(usually `When to use`) that justifies the swap. Where the project already has
+its own version of a pattern, check it against the spec's `Checklist` and list
+the lines it breaks. **Read-only — nothing gets edited.** Also triggers on
+"review my project" or "audit my UI for reusable patterns".
 
 ### apply
 
@@ -89,7 +90,12 @@ this command's full workflow.
    guidelines, and Accessibility regardless of visual system — those are
    the actual design contract; the Tailwind/Radix/Motion code is just one
    expression of it.
-5. **If nothing in the catalogue fits**, say so plainly rather than
+5. **Check the result before you finish.** Go through the spec's `Checklist`
+   one line at a time against the code you wrote, not from memory, and fix
+   every line that fails. If the spec has no `Checklist`, use its Behavior and
+   Accessibility sections. Then tell the user which lines you fixed and any
+   that can't be met here.
+6. **If nothing in the catalogue fits**, say so plainly rather than
    stretching the nearest pattern to cover it. Describe what you're
    designing instead, and mention it's a gap worth adding to the catalogue
    — don't silently invent a "new pattern" and present it as if it came

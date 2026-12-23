@@ -45,6 +45,15 @@ Four distinct reasons change the copy and whether Retry is offered:
 - The Retry button's \`aria-label\` switches to "Retrying" while in flight, since the visible label ("Retrying…") pairs with a spinning icon that conveys nothing to assistive tech on its own.
 - The alert icon is \`aria-hidden\` — the card's text content, not the icon, carries the meaning.
 
+## Checklist
+- It is used only when no output arrived; partial text goes to Partial Response.
+- Network, server, timeout and filtered each have their own short, human title.
+- A filtered request never offers Retry, even if a retry callback is passed.
+- Raw codes and request IDs appear only behind "Show details", which starts closed and sets \`aria-expanded\`.
+- Retry is disabled and says it is retrying from the moment it is pressed.
+- The copy does not blame the person.
+- The card has \`role="alert"\`.
+
 ## Related patterns
 - **Partial Response** — Use it instead when the stream produced some content before it stopped.
 - **Rate Limit** — Use it instead for quota-exceeded states, which are expected and recurring rather than failures.

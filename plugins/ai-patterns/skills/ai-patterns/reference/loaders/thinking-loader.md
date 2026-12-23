@@ -37,6 +37,15 @@ An inline status indicator shown while an agent is working on a response: a smal
 - Don't rely on the animated counter alone to signal "still working" for assistive tech — the live-region label carries that meaning.
 - Respect `prefers-reduced-motion`: keep the counter (it's informational) but reduce or remove the shimmer motion.
 
+## Checklist
+- It appears the moment work starts and is replaced by a result the moment work ends; the timer stops too.
+- No percentage or progress bar unless the real progress is known.
+- The label only names work that is really happening; otherwise it uses neutral words such as "Thinking".
+- Elapsed time counts up in whole seconds.
+- Only one is active per turn.
+- The label is in an `aria-live="polite"` region, and the ticking timer is not.
+- The shimmer stops under `prefers-reduced-motion`; the timer stays.
+
 ## Related patterns
 - **Expandable Trace** — Use it instead the moment work completes, so the loader becomes a Thought for Ns trace.
 - **Stream of Thought** — Use it instead when the reasoning text itself should stream in under the header.
