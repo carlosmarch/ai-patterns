@@ -39,6 +39,15 @@ Before an agent starts a long or expensive task, it shows the steps it intends t
 - Remove and edit are reachable without a mouse; the remove button stays visible on touch screens.
 - The approved state is announced as a status.
 
+## Checklist
+- Nothing runs before approval, and the screen says so.
+- Steps can be edited, reordered, removed and added.
+- Every edit and move also works from the keyboard.
+- Moves are announced in a polite live region.
+- Asking for a new plan locks the controls until it arrives.
+- Approving locks the plan and sends the edited steps, not the original ones.
+- Each step is one outcome in an imperative phrase, three to seven in total.
+
 ## Related patterns
 - **Task List** — Use it as well; it shows progress through the approved plan once the agent starts.
 - **Tool Approval** — Use it instead to approve a single action rather than a whole plan.

@@ -16,8 +16,11 @@ Each pattern lives under `src/registry/<category>/<slug>/`:
 - `pattern.ts` — exports `pattern`, a markdown template literal that is
   the UX spec for the pattern, not the code. Follow this section order:
   Summary, When to use, When not to use, Anatomy, Behavior, Content
-  guidelines, Accessibility, Related patterns. Use
-  `src/registry/buttons/shiny-button/pattern.ts` as the reference shape.
+  guidelines, Accessibility, Checklist, Related patterns. Use
+  `src/registry/errors/generation-error/pattern.ts` as the reference shape.
+  Checklist is 5–8 pass or fail rules an agent can check in finished code,
+  taken from the sections above it. Older specs don't have one yet; add it
+  when you edit them.
 - `thumbnail.tsx` — a tiny, very simplified wireframe of the pattern,
   drawn on a 200×120 SVG `Frame` with the primitives in
   `src/components/thumbnail.tsx`. It is the hero image on the
@@ -120,6 +123,14 @@ Worker only looks them up. After adding a pattern or changing the search, run
 
 - `npm run search:check` — checks that realistic queries find the right
   pattern in the MCP search (reads `out/`, so build first)
+
+- `npm run skill:eval` — runs the skill's evals
+  (`plugins/ai-patterns/evals/`) with Claude Code, on your own Claude account.
+  A full run costs roughly $20–25 at list price, so filter while working:
+  `-- --tag trigger` (does the skill open when it should and stay closed when
+  it shouldn't), `pick` (right pattern), `build` or `audit`. Run `trigger`
+  after changing the `description` in `SKILL.md`, which must stay under 1,024
+  characters. When a case fails, read the report first: the case may be wrong.
 
 There is no other test suite/script in this repo yet.
 

@@ -32,6 +32,15 @@ A small, numbered footnote-style marker set right after a specific claim in the 
 - The popover content is associated via \`aria-describedby\` (or an equivalent live association), so assistive tech can reach it from the marker.
 - Never rely on hover alone — keyboard focus and touch tap must open the same popover.
 
+## Checklist
+- The marker comes right after the claim it supports.
+- The marker is a real button or link, not a styled span.
+- The source opens on hover, keyboard focus and tap.
+- It closes on Escape and on an outside click.
+- It shows the title, the domain, a short snippet that supports the claim, and a link.
+- Numbers follow the order sources first appear.
+- The popover stays on screen near an edge.
+
 ## Related patterns
 - **Streaming Text** — Use its inline source chip instead when a word-level this-came-from-search signal is enough.
 - **Sources Stack** — Use it as well for an answer-level summary of every source used.

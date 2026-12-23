@@ -51,6 +51,15 @@ A dismissible horizontal banner that warns the user their usage is approaching o
 - The pulsing icon is `aria-hidden` — it is decorative.
 - Countdown ticks should NOT be in a live region themselves — announcing every second would be disruptive. The initial announcement of the full banner is sufficient.
 
+## Checklist
+- The label says which limit was reached in plain words, with no raw quota numbers or codes.
+- If the reset time is known, it is shown.
+- It is an inline banner that can be dismissed, not a modal.
+- The label wraps and is never cut off with an ellipsis.
+- The banner is announced politely, and countdown ticks are not announced.
+- The countdown has a spoken form ("Resets in 4 minutes").
+- The countdown stops at zero.
+
 ## Related patterns
 - **Generation Error** — Use it instead when one response failed for a reason other than a quota.
 - **Partial Response** — Use it instead when a response was cut short by token limits rather than usage quotas.

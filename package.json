@@ -14,6 +14,7 @@
     "deploy": "npm run build && wrangler deploy",
     "sources:build": "node scripts/build-sources.mjs",
     "skill:build": "node --no-warnings scripts/build-skill.mjs",
+    "skill:eval": "claude plugin eval plugins/ai-patterns --trust-plugin --model claude-sonnet-5-6 --judge-model claude-sonnet-5-6 --threshold 0.8 -j 4 --allow-tools Write Edit",
     "search:check": "node --no-warnings scripts/check-search.mjs",
     "scout": "node scripts/scout.mjs"
   },

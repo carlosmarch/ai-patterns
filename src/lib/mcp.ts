@@ -45,11 +45,11 @@ export type McpEnv = {
 
 const SUPPORTED_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 
-const SERVER_INFO = { name: "ai-patterns", title: "AI Patterns", version: "1.1.1" };
+const SERVER_INFO = { name: "ai-patterns", title: "AI Patterns", version: "1.2.0" };
 
 const instructions = (data: McpData) => `${data.description}
 
-Start with recommend_pattern when you have a UI need to solve; use search_patterns or list_patterns to browse. Then call get_pattern before implementing anything: the spec's "When not to use" and "Accessibility" sections are the contract. The bundled code is Tailwind v4 + Radix + Motion; in a project with its own design system, keep the spec's rules and re-express the markup in that system.`;
+Start with recommend_pattern when you have a UI need to solve; use search_patterns or list_patterns to browse. Then call get_pattern before implementing anything: the spec's "When not to use" and "Accessibility" sections are the contract. When you have built it, call check_pattern and fix what fails. The bundled code is Tailwind v4 + Radix + Motion; in a project with its own design system, keep the spec's rules and re-express the markup in that system.`;
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -113,6 +113,20 @@ const tools = (data: McpData) => [
         slug: { type: "string", description: "Pattern slug, e.g. 'tool-approval'. Its title also works." },
         category: { type: "string", description: "Pattern category, e.g. 'permissions'. Optional when the slug is unique." },
         include_code: { type: "boolean", description: "Include component.tsx (default true)." },
+      },
+      required: ["slug"],
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
+    name: "check_pattern",
+    title: "Check a pattern",
+    description: "Call this after building or when reviewing a pattern. Returns a short list of pass or fail rules from its spec to go through against the code. It returns the rules only; it doesn't see or judge the code.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        slug: { type: "string", description: "Pattern slug, e.g. 'tool-approval'. Its title also works." },
+        category: { type: "string", description: "Pattern category, e.g. 'permissions'. Optional when the slug is unique." },
       },
       required: ["slug"],
     },
@@ -204,6 +218,17 @@ function candidate(data: McpData, p: McpPattern) {
   ].join("\n\n");
 }
 
+/** What to check a finished pattern against: its Checklist or, where the spec has none yet, the rules it would come from. */
+function checklist(p: McpPattern) {
+  const rules = section(p.uxDoc, "Checklist").trim();
+  if (rules) return rules;
+  return ["Behavior", "Content guidelines", "Accessibility"]
+    .map((name) => ({ name, body: section(p.uxDoc, name).trim() }))
+    .filter((s) => s.body)
+    .map((s) => `## ${s.name}\n${s.body}`)
+    .join("\n\n");
+}
+
 /** A whole number from 1 to `max`, or `fallback` if the client sent something else. */
 const clampLimit = (value: unknown, fallback: number, max: number) =>
   typeof value === "number" && Number.isFinite(value) ? Math.min(Math.max(1, Math.floor(value)), max) : fallback;
@@ -252,6 +277,7 @@ async function callTool(env: McpEnv, name: string, args: Record<string, unknown>
 
 ${results.map((p) => candidate(data, p)).join("\n\n")}`);
     }
+    case "check_pattern":
     case "get_pattern": {
       const slug = typeof args.slug === "string" ? args.slug : "";
       const category = typeof args.category === "string" ? args.category : "";
@@ -259,6 +285,14 @@ ${results.map((p) => candidate(data, p)).join("\n\n")}`);
       const found = resolvePattern(data, category, slug);
       if ("error" in found) return text(found.error, true);
       const { entry, note } = found;
+      if (name === "check_pattern") {
+        const rules = `# Check ${entry.title}
+
+Go through these one at a time against the code, not from memory. When building, fix every rule that fails, then tell the user what you fixed and what can't be met here. When reviewing, list the rules it breaks and don't edit anything.
+
+${checklist(entry)}`;
+        return text(note ? `${note}\n\n${rules}` : rules);
+      }
       const body =
         args.include_code === false
           ? `${entry.uxDoc.trim()}\n\nCode: ${entry.markdownUrl}`

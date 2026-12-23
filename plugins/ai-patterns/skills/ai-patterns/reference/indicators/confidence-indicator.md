@@ -40,6 +40,15 @@ A small visual signal attached to an AI-generated claim, answer, or extraction t
 - The signal-bars glyph is `aria-hidden` — it's decorative reinforcement of the label, not an independent source of information.
 - The reason disclosure toggle needs `aria-expanded` and, ideally, is a real `<button>` so it's reachable and operable by keyboard.
 
+## Checklist
+- It is shown only where confidence really varies.
+- It uses words (High, Medium, Low), with no percentage unless the score is calibrated.
+- The level is stated in text or an accessible name, never by color alone.
+- Any reason is one specific sentence, not the label again; with nothing specific to say, there is none.
+- The reason opens from a real button with `aria-expanded`.
+- Low confidence comes with a way to check or correct the value.
+- Low confidence does not look like an error.
+
 ## Related patterns
 - **Inline Citation** — Use it instead when the fix for low confidence is checking the source, since a citation gives people somewhere to look.
 - **Tool Approval** — Use it instead when uncertainty is about an action and should gate it, not just be displayed.

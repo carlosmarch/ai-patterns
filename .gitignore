@@ -40,3 +40,6 @@ next-env.d.ts
 
 # Cloudflare (wrangler)
 /.wrangler/
+
+# plugin eval runs
+/plugins/ai-patterns/evals/results/

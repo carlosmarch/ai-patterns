@@ -31,6 +31,15 @@ A composer's send control that morphs into a Stop button the instant generation 
 - Remains a real, focusable, keyboard-operable button (Enter/Space) in every state.
 - Disabled state uses the \`disabled\` attribute, not opacity alone, so it's programmatically detectable.
 
+## Checklist
+- Send and Stop are one control in one place.
+- It changes to Stop on click, before the first word arrives.
+- Stop is never disabled while the answer is being generated.
+- Stopping takes effect at once, with no loading state.
+- \`aria-label\` changes with the state ("Send message", "Stop generating").
+- Send uses the \`disabled\` attribute when the input is empty.
+- It returns to Send both after a stop and after a normal finish.
+
 ## Related patterns
 - **Thinking Loader** — Use it as well as the passive still-working signal, while this button lets people act on that same wait.
 - **Partial Response** — Use it as well after stopping, to show the cut-short answer with an interrupted reason and a way to continue.

@@ -122,7 +122,7 @@ const AGENT_ACCESS = `## For agents
 - [llms-full.txt](${abs("/llms-full.txt")}): every pattern's full spec in one file (code omitted).
 - Markdown: append \`.md\` to any page URL (e.g. \`/patterns.md\`, \`/patterns/buttons/shiny-button.md\`).
 - JSON API: [\`GET /api/patterns\`](${abs("/api/patterns")}) lists every pattern; \`GET /api/patterns/<category>/<slug>\` returns its spec, source code and npm dependencies.
-- MCP server (Streamable HTTP, no auth): \`${abs("/mcp")}\` with tools \`recommend_pattern\` (candidates for a UI need, with when to use each), \`list_patterns\` (filter by category or job), \`search_patterns\` and \`get_pattern\`.
+- MCP server (Streamable HTTP, no auth): \`${abs("/mcp")}\` with tools \`recommend_pattern\` (candidates for a UI need, with when to use each), \`list_patterns\` (filter by category or job), \`search_patterns\`, \`get_pattern\` and \`check_pattern\` (a pattern's rules, to check finished work).
 - Claude Code skill — recommends and scaffolds patterns into a project:
 
 \`\`\`

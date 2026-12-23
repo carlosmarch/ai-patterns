@@ -21,6 +21,11 @@ export const MCP_TOOL_DETAILS = [
     args: "slug (or title), category (optional), include_code (optional)",
   },
   {
+    name: "check_pattern",
+    body: "Returns a pattern's rules as a short list, so your agent can check its own work or review what you already have. It never sees your code.",
+    args: "slug (or title), category (optional)",
+  },
+  {
     name: "list_patterns",
     body: "Lists the whole catalogue, or only one category (the kind of UI) or one job (what it does for people, like oversee or recover).",
     args: "category (optional), job (optional)",
@@ -75,7 +80,7 @@ export const MCP_PROMPTS = [
   {
     title: "Check what you have",
     prompt:
-      "Read the thinking-loader spec from ai-patterns, then check our loading state against it. List what breaks the spec and don't edit anything.",
+      "Use check_pattern from ai-patterns to check our loading state against thinking-loader. List what breaks the spec and don't edit anything.",
   },
 ];
 
